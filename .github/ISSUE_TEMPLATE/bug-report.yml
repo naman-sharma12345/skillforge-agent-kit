@@ -1,0 +1,14 @@
+name: Bug report
+description: Something in the CLI, validator or catalogue is broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened? }
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes: { label: Steps to reproduce, placeholder: "node bin/skillforge.mjs ..." }
+  - type: input
+    id: env
+    attributes: { label: Environment (Node version, OS, agent) }

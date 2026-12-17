@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skillforge Agent Kit — production-ready skills for AI agents</title>
+<meta name="description" content="24 copy-paste AI agent skills for Claude Code, Codex and other coding agents. Search, copy, install.">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚒️</text></svg>">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar"><span class="logo">⚒️ Skillforge</span>
+      <nav><a href="#catalogue">Skills</a><a href="#install">Install</a><a href="https://github.com/naman-sharma12345/skillforge-agent-kit">GitHub</a>
+      <button id="theme" type="button" aria-label="Toggle colour theme">◐</button></nav></div>
+    <h1>Give your AI agent<br><span class="grad">actual skills.</span></h1>
+    <p class="lede">24 production-ready, copy-paste <code>SKILL.md</code> skills for Claude Code, Codex and other coding agents — debugging, code review, research, DevOps and more. No fluff, no placeholders: every skill has a workflow, guardrails and an example.</p>
+    <div class="cta"><a class="btn primary" href="#catalogue">Browse skills</a>
+    <code class="install-cmd">npx skillforge-agent-kit install systematic-debugging</code></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</header>
+<main class="wrap" id="catalogue">
+  <section class="controls" aria-label="Search and filter skills">
+    <label class="search"><span class="sr">Search skills</span>
+      <input id="q" type="search" placeholder="Search skills, tags, categories…  ( / )" autocomplete="off"></label>
+    <div id="cats" class="cats" role="group" aria-label="Filter by category"></div>
+  </section>
+  <p id="status" class="status" aria-live="polite">Loading catalogue…</p>
+  <section id="grid" class="grid" aria-label="Skills"></section>
+  <section id="install" class="install">
+    <h2>Install in 30 seconds</h2>
+    <ol>
+      <li>Clone the repo or use the CLI: <code>node bin/skillforge.mjs list</code></li>
+      <li>Install a skill: <code>node bin/skillforge.mjs install code-review --to .claude/skills</code></li>
+      <li>Or copy any <code>skills/&lt;name&gt;/SKILL.md</code> into your agent's skills folder and restart it.</li>
+    </ol>
+    <p>Works with any agent that reads Markdown skill files. Validate your own skills with <code>node bin/skillforge.mjs validate</code>.</p>
+  </section>
+</main>
+<footer class="wrap"><p>MIT licensed · Built in the open · <a href="https://github.com/naman-sharma12345/skillforge-agent-kit">Star it on GitHub</a> if it helps your agent ship better work.</p></footer>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

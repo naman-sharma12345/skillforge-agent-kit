@@ -1,0 +1,4 @@
+node_modules/
+.agent-skills/
+.DS_Store
+*.log

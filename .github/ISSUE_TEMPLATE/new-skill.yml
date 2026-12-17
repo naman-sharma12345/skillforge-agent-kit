@@ -1,0 +1,24 @@
+name: New skill proposal
+description: Propose a new agent skill for the kit
+labels: [enhancement, new-skill]
+body:
+  - type: input
+    id: name
+    attributes: { label: Skill name (kebab-case), placeholder: e.g. graphql-review }
+    validations: { required: true }
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [Coding, Debugging, Review, Research, Writing, Data, DevOps, Productivity]
+    validations: { required: true }
+  - type: textarea
+    id: trigger
+    attributes: { label: When should an agent use this skill?, description: One or two sentences, like a frontmatter description. }
+    validations: { required: true }
+  - type: textarea
+    id: workflow
+    attributes: { label: Proposed workflow steps, description: Numbered steps the skill would instruct. }
+  - type: textarea
+    id: example
+    attributes: { label: Example prompt }

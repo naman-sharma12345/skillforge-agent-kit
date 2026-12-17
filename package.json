@@ -1,0 +1,28 @@
+{
+  "name": "skillforge-agent-kit",
+  "version": "1.0.0",
+  "description": "Production-ready AI agent skills (SKILL.md) with a zero-dependency CLI, validator and searchable catalogue",
+  "type": "module",
+  "bin": {
+    "skillforge": "bin/skillforge.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node bin/skillforge.mjs validate",
+    "list": "node bin/skillforge.mjs list",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "llm",
+    "developer-tools"
+  ]
+}
