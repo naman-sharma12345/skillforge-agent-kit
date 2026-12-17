@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, CATEGORIES } from "../src/lib.js";
 
 const [cmd = "help", ...args] = process.argv.slice(2);
 const VALUE_FLAGS = new Set(["--category", "--to"]);
@@ -19,6 +19,8 @@ Usage:
   skillforge install <slug> [--to <dir>]        Copy a skill into a target directory
                                                 (default: ./.agent-skills)
   skillforge install-all [--to <dir>]           Install every skill
+  skillforge packs [--json]                     List curated skill packs (role bundles)
+  skillforge install-pack <name> [--to <dir>]   Install a whole pack, e.g. backend, sre, ai-builder
   skillforge new <slug> [--category <name>]     Scaffold a new skill in skills/<slug>/
   skillforge validate [--json]                  Validate every skill's format
   skillforge categories [--json]                List categories
@@ -55,6 +57,27 @@ switch (cmd) {
       const { dest } = await installSkill(skill, target);
       console.log(`installed ${skill.slug} -> ${dest}`);
     }
+    break;
+  }
+  case "packs": {
+    const packs = listPacks(skills);
+    if (hasFlag("--json")) { console.log(JSON.stringify(packs, null, 2)); break; }
+    for (const pack of packs) {
+      console.log(`${pack.name} (${pack.skills.length} skills) — ${pack.description}`);
+      console.log(`  ${pack.skills.join(", ")}`);
+    }
+    console.log("\nInstall one with: skillforge install-pack <name> [--to <dir>]");
+    break;
+  }
+  case "install-pack": {
+    let pack;
+    try { pack = resolvePack(positional[0], skills); } catch (e) { console.error(e.message); process.exit(1); }
+    const target = flag("--to", ".agent-skills");
+    for (const skill of pack.skills) {
+      const { dest } = await installSkill(skill, target);
+      console.log(`installed ${skill.slug} -> ${dest}`);
+    }
+    console.log(`\n${pack.skills.length} skill(s) from pack "${pack.name}" installed.`);
     break;
   }
   case "new": {
