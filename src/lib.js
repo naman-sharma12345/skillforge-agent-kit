@@ -144,3 +144,46 @@ export async function installSkill(skill, targetDir) {
 export function formatList(skills) {
   return skills.map((s) => `${s.slug.padEnd(26)} ${s.category.padEnd(13)} ${s.title}`).join("\n");
 }
+
+export const PACKS = {
+  backend: {
+    description: "APIs, data and services: design, migrations, caching, jobs and the debugging to keep them honest.",
+    skills: ["api-design", "database-migrations", "caching-strategies", "background-jobs", "systematic-debugging", "performance-profiling", "secrets-management", "code-review"],
+  },
+  frontend: {
+    description: "Interfaces that are fast and usable: components, performance, accessibility and shipping features cleanly.",
+    skills: ["design-system-components", "react-performance", "accessibility-audit", "feature-implementation", "code-review", "technical-writing"],
+  },
+  mobile: {
+    description: "Native and cross-platform apps: debugging, offline sync, accessibility and store releases.",
+    skills: ["mobile-debugging", "offline-first-sync", "app-store-release", "accessibility-audit", "feature-implementation"],
+  },
+  sre: {
+    description: "Reliability work: incidents, CI failures, flaky tests, containers and calm releases.",
+    skills: ["incident-response", "ci-failure-triage", "flaky-test-hunter", "dockerfile-optimizer", "systematic-debugging", "secrets-management", "release-notes"],
+  },
+  "ai-builder": {
+    description: "Building with LLMs: prompts, RAG, evaluation, experiments and checking what the model claims.",
+    skills: ["prompt-engineering", "rag-pipeline", "agent-evaluation", "ml-experiment-tracking", "deep-research", "fact-check"],
+  },
+  founder: {
+    description: "Small-team leverage: research, planning, meetings, writing and telling the product story.",
+    skills: ["competitive-analysis", "task-breakdown", "meeting-notes", "technical-writing", "chart-storytelling", "portfolio-case-study", "release-notes"],
+  },
+};
+
+export function resolvePack(name, skills) {
+  const pack = PACKS[name];
+  if (!pack) throw new Error(`Unknown pack: ${name ?? "(none)"}. Available packs: ${Object.keys(PACKS).join(", ")}`);
+  const bySlug = new Map(skills.map((s) => [s.slug, s]));
+  const missing = pack.skills.filter((slug) => !bySlug.has(slug));
+  if (missing.length) throw new Error(`Pack "${name}" references missing skills: ${missing.join(", ")}`);
+  return { name, description: pack.description, skills: pack.skills.map((slug) => bySlug.get(slug)) };
+}
+
+export function listPacks(skills) {
+  return Object.keys(PACKS).map((name) => {
+    const { description, skills: members } = resolvePack(name, skills);
+    return { name, description, skills: members.map((s) => s.slug) };
+  });
+}
