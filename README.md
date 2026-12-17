@@ -1,10 +1,10 @@
 # ⚒️ Skillforge Agent Kit
 
-**Give your AI agent actual skills.** 36 production-ready, copy-paste `SKILL.md` skills for Claude Code, Codex and other coding agents — plus a zero-dependency CLI, a validator, and a searchable web catalogue.
+**Give your AI agent actual skills.** 42 production-ready, copy-paste `SKILL.md` skills for Claude Code, Codex and other coding agents — plus a zero-dependency CLI, a validator, and a searchable web catalogue.
 
 [![CI](https://github.com/naman-sharma12345/skillforge-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/naman-sharma12345/skillforge-agent-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-36-orange.svg)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-42-orange.svg)](#the-skills)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 [![Node](https://img.shields.io/badge/node-%E2%89%A518-339933.svg)](package.json)
 
@@ -105,12 +105,15 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 |---|---|
 | [Secure Code Review](skills/secure-code-review/SKILL.md) | Use when doing a focused security pass over a diff or module: auth, injection, secrets, crypto, or data exposure. |
 | [Threat Modeling](skills/threat-modeling/SKILL.md) | Use when designing a feature or reviewing a system for threats before code is written, or when a security review needs structure. |
+| [Secrets Management](skills/secrets-management/SKILL.md) | Use when handling API keys, tokens and credentials: storage, rotation, least-privilege scoping, or responding to a leaked secret. |
 
 ### Mobile
 
 | Skill | What it does |
 |---|---|
 | [Mobile Debugging](skills/mobile-debugging/SKILL.md) | Use when a mobile app crashes, janks, drains battery, or behaves differently on device versus simulator. |
+| [App Store Release](skills/app-store-release/SKILL.md) | Use when preparing an iOS or Android release for App Store / Play Store review, staged rollout, or a rejected-build resubmission. |
+| [Offline-First Sync](skills/offline-first-sync/SKILL.md) | Use when a mobile or web app must work offline and sync later without losing edits, duplicating records, or corrupting state. |
 
 ### AI
 
@@ -126,6 +129,7 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 |---|---|
 | [Accessibility Audit](skills/accessibility-audit/SKILL.md) | Use when auditing a page or component for accessibility: keyboard, screen readers, contrast, and focus management. |
 | [React Performance](skills/react-performance/SKILL.md) | Use when a React app re-renders too much, feels sluggish, or bundle size is hurting load times. |
+| [Design System Components](skills/design-system-components/SKILL.md) | Use when building or refactoring reusable UI components in a design system: props API, states, tokens, accessibility and documentation. |
 
 ### Backend
 
@@ -133,6 +137,7 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 |---|---|
 | [Caching Strategies](skills/caching-strategies/SKILL.md) | Use when adding or fixing a cache: choosing what to cache, invalidation, stampedes, or stale-data bugs. |
 | [Database Migrations](skills/database-migrations/SKILL.md) | Use when changing a database schema in production: adding columns, backfills, indexes, or risky alterations. |
+| [Background Jobs](skills/background-jobs/SKILL.md) | Use when designing or debugging background jobs, queues, cron tasks, or webhooks that must be reliable, idempotent and observable. |
 
 ### Career
 
@@ -140,6 +145,7 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 |---|---|
 | [Open Source Contribution](skills/open-source-contribution/SKILL.md) | Use when contributing to an open-source project: finding issues, following maintainer rules, and getting PRs merged. |
 | [Technical Interview Prep](skills/technical-interview-prep/SKILL.md) | Use when preparing for technical interviews: coding rounds, system design, or behavioural stories. |
+| [Portfolio Case Study](skills/portfolio-case-study/SKILL.md) | Use when turning a project into a portfolio case study or work sample that shows problem, decisions, trade-offs and measured results. |
 
 ## CLI
 
@@ -199,7 +205,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 
 ## Roadmap
 
-- [x] More categories: security, mobile, AI/ML, frontend, backend, career (36 skills, 14 categories)
+- [x] More categories: security, mobile, AI/ML, frontend, backend, career (42 skills, 14 categories)
 - [x] `skillforge new <slug>` scaffolding command and `--json` output
 - [ ] Skill packs (curated bundles per role: backend, frontend, SRE, founder)
 - [ ] Design and data-science categories
