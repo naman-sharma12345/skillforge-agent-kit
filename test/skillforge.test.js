@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, CATEGORIES } from "../src/lib.js";
 
 const skills = await loadSkills();
 
@@ -82,4 +82,21 @@ test("publicSkill exposes JSON-safe catalogue fields only", () => {
   const pub = publicSkill(skills[0]);
   assert.deepEqual(Object.keys(pub).sort(), ["category", "description", "example", "path", "slug", "tags", "title"]);
   assert.equal(JSON.parse(JSON.stringify(pub)).slug, skills[0].slug);
+});
+
+test("every pack references real skills, without duplicates", () => {
+  const slugs = new Set(skills.map((s) => s.slug));
+  for (const [name, pack] of Object.entries(PACKS)) {
+    assert.ok(pack.description.length > 30, name);
+    assert.ok(pack.skills.length >= 4, name);
+    assert.equal(new Set(pack.skills).size, pack.skills.length, `${name} has duplicate skills`);
+    for (const slug of pack.skills) assert.ok(slugs.has(slug), `${name} references missing skill ${slug}`);
+  }
+});
+
+test("resolvePack returns members in order and rejects unknown packs", () => {
+  const pack = resolvePack("backend", skills);
+  assert.deepEqual(pack.skills.map((s) => s.slug), PACKS.backend.skills);
+  assert.throws(() => resolvePack("nope", skills), /Unknown pack.*backend/);
+  assert.deepEqual(listPacks(skills).map((p) => p.name), Object.keys(PACKS));
 });
