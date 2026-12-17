@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skillforge Agent Kit — production-ready skills for AI agents</title>
-<meta name="description" content="24 copy-paste AI agent skills for Claude Code, Codex and other coding agents. Search, copy, install.">
+<meta name="description" content="36 copy-paste AI agent skills for Claude Code, Codex and other coding agents. Search, copy, install.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skillforge Agent Kit — production-ready skills for AI agents">
+<meta property="og:description" content="36 copy-paste SKILL.md skills with a zero-dependency CLI, validator and searchable catalogue.">
+<meta property="og:url" content="https://naman-sharma12345.github.io/skillforge-agent-kit/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Skillforge Agent Kit">
+<meta name="twitter:description" content="Give your AI agent actual skills: 36 production-ready SKILL.md skills, CLI and catalogue.">
+<meta name="theme-color" content="#0b0f17">
+<link rel="canonical" href="https://naman-sharma12345.github.io/skillforge-agent-kit/">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚒️</text></svg>">
 </head>
@@ -15,7 +24,7 @@
       <nav><a href="#catalogue">Skills</a><a href="#install">Install</a><a href="https://github.com/naman-sharma12345/skillforge-agent-kit">GitHub</a>
       <button id="theme" type="button" aria-label="Toggle colour theme">◐</button></nav></div>
     <h1>Give your AI agent<br><span class="grad">actual skills.</span></h1>
-    <p class="lede">24 production-ready, copy-paste <code>SKILL.md</code> skills for Claude Code, Codex and other coding agents — debugging, code review, research, DevOps and more. No fluff, no placeholders: every skill has a workflow, guardrails and an example.</p>
+    <p class="lede">36 production-ready, copy-paste <code>SKILL.md</code> skills for Claude Code, Codex and other coding agents — debugging, code review, security, AI/ML, frontend, backend, research, DevOps and more. No fluff, no placeholders: every skill has a workflow, guardrails and an example.</p>
     <div class="cta"><a class="btn primary" href="#catalogue">Browse skills</a>
     <code class="install-cmd">npx skillforge-agent-kit install systematic-debugging</code></div>
     <div class="stats" id="stats" aria-live="polite"></div>
@@ -24,7 +33,7 @@
 <main class="wrap" id="catalogue">
   <section class="controls" aria-label="Search and filter skills">
     <label class="search"><span class="sr">Search skills</span>
-      <input id="q" type="search" placeholder="Search skills, tags, categories…  ( / )" autocomplete="off"></label>
+      <input id="q" type="search" placeholder="Search skills, tags, categories…  ( / to focus, Esc to clear )" aria-label="Search skills" autocomplete="off"></label>
     <div id="cats" class="cats" role="group" aria-label="Filter by category"></div>
   </section>
   <p id="status" class="status" aria-live="polite">Loading catalogue…</p>
