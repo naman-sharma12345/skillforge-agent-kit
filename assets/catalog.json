@@ -40,6 +40,34 @@
     "path": "skills/api-design/SKILL.md"
   },
   {
+    "slug": "app-store-release",
+    "title": "App Store Release",
+    "category": "Mobile",
+    "tags": [
+      "mobile",
+      "release",
+      "app-store",
+      "play-store"
+    ],
+    "description": "Use when preparing an iOS or Android release for App Store / Play Store review, staged rollout, or a rejected-build resubmission.",
+    "example": "Prepare our 2.4.0 iOS release for App Store review: check privacy labels against our analytics SDKs and draft the review notes.",
+    "path": "skills/app-store-release/SKILL.md"
+  },
+  {
+    "slug": "background-jobs",
+    "title": "Background Jobs",
+    "category": "Backend",
+    "tags": [
+      "backend",
+      "queues",
+      "jobs",
+      "reliability"
+    ],
+    "description": "Use when designing or debugging background jobs, queues, cron tasks, or webhooks that must be reliable, idempotent and observable.",
+    "example": "Our email queue occasionally sends duplicates and sometimes stalls for an hour. Audit the job design and propose fixes.",
+    "path": "skills/background-jobs/SKILL.md"
+  },
+  {
     "slug": "caching-strategies",
     "title": "Caching Strategies",
     "category": "Backend",
@@ -142,6 +170,20 @@
     "description": "Use when a question needs evidence from multiple sources, compared and synthesised — not a single search result.",
     "example": "Research whether we should adopt WebSockets or SSE for live notifications.",
     "path": "skills/deep-research/SKILL.md"
+  },
+  {
+    "slug": "design-system-components",
+    "title": "Design System Components",
+    "category": "Frontend",
+    "tags": [
+      "frontend",
+      "design-system",
+      "components",
+      "ui"
+    ],
+    "description": "Use when building or refactoring reusable UI components in a design system: props API, states, tokens, accessibility and documentation.",
+    "example": "We have five button implementations across the app. Consolidate them into one design-system Button with variants, states and docs.",
+    "path": "skills/design-system-components/SKILL.md"
   },
   {
     "slug": "dockerfile-optimizer",
@@ -262,6 +304,20 @@
     "path": "skills/mobile-debugging/SKILL.md"
   },
   {
+    "slug": "offline-first-sync",
+    "title": "Offline-First Sync",
+    "category": "Mobile",
+    "tags": [
+      "mobile",
+      "offline",
+      "sync",
+      "conflict-resolution"
+    ],
+    "description": "Use when a mobile or web app must work offline and sync later without losing edits, duplicating records, or corrupting state.",
+    "example": "Design offline sync for our notes app: users edit on phone and tablet offline, and we keep getting duplicate notes after reconnect.",
+    "path": "skills/offline-first-sync/SKILL.md"
+  },
+  {
     "slug": "open-source-contribution",
     "title": "Open Source Contribution",
     "category": "Career",
@@ -286,6 +342,20 @@
     "description": "Use when something is slow and you need measured improvement, not vibes.",
     "example": "The dashboard takes 8 seconds to load — profile and fix the worst offender.",
     "path": "skills/performance-profiling/SKILL.md"
+  },
+  {
+    "slug": "portfolio-case-study",
+    "title": "Portfolio Case Study",
+    "category": "Career",
+    "tags": [
+      "career",
+      "portfolio",
+      "case-study",
+      "writing"
+    ],
+    "description": "Use when turning a project into a portfolio case study or work sample that shows problem, decisions, trade-offs and measured results.",
+    "example": "Turn my checkout-redesign project into a portfolio case study for senior product-engineer roles; conversion rose 12% after launch.",
+    "path": "skills/portfolio-case-study/SKILL.md"
   },
   {
     "slug": "pr-description",
@@ -364,6 +434,20 @@
     "description": "Use when turning commits/PRs into release notes or a changelog users will actually read.",
     "example": "Draft release notes for v2.4 from these merged PRs.",
     "path": "skills/release-notes/SKILL.md"
+  },
+  {
+    "slug": "secrets-management",
+    "title": "Secrets Management",
+    "category": "Security",
+    "tags": [
+      "security",
+      "secrets",
+      "credentials",
+      "rotation"
+    ],
+    "description": "Use when handling API keys, tokens and credentials: storage, rotation, least-privilege scoping, or responding to a leaked secret.",
+    "example": "Audit how our API keys are stored across repos and CI, and give me a rotation plan that won't break production.",
+    "path": "skills/secrets-management/SKILL.md"
   },
   {
     "slug": "secure-code-review",
