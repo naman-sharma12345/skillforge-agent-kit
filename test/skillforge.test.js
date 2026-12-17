@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadSkills, searchSkills, validateSkill, parseFrontmatter, installSkill, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, CATEGORIES } from "../src/lib.js";
 
 const skills = await loadSkills();
 
@@ -55,4 +55,31 @@ test("web catalogue data matches skills on disk", async () => {
   for (const c of catalog) {
     assert.ok(c.title && c.category && c.description && c.example, c.slug);
   }
+});
+
+test("validator warns on missing trigger phrase but does not error", () => {
+  const text = `---\nname: demo-skill\ndescription: Helps with demos and walkthroughs for stakeholders and teams.\ncategory: Coding\ntags: demo\n---\n\n# Demo\n\n## Workflow\n\n1. One.\n2. Two.\n3. Three.\n4. Four.\n\n## Guardrails\n\n- Be careful and specific in every step you take here.\n\n## Output\n\nA demo.\n\n## Example prompt\n\n> Demo this feature for the team.\n`;
+  assert.ok(skillWarnings("demo-skill", text).some((w) => w.includes("Use when")));
+  const good = text.replace("Helps with demos", "Use when demos");
+  assert.equal(skillWarnings("demo-skill", good).filter((w) => w.includes("Use when")).length, 0);
+});
+
+test("every shipped skill description starts with a trigger phrase", () => {
+  for (const s of skills) assert.match(s.description, /^Use when\b/, s.slug);
+});
+
+test("scaffold creates a valid skill and refuses duplicates/bad input", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "skillforge-new-"));
+  const { dest, errors } = await scaffoldSkill("my-new-skill", { category: "AI", dir });
+  assert.deepEqual(errors, []);
+  assert.match(await readFile(dest, "utf8"), /name: my-new-skill/);
+  await assert.rejects(() => scaffoldSkill("my-new-skill", { category: "AI", dir }), /already exists/);
+  await assert.rejects(() => scaffoldSkill("Not Kebab", { dir }), /kebab-case/);
+  await assert.rejects(() => scaffoldSkill("ok-slug", { category: "Nope", dir }), /category/);
+});
+
+test("publicSkill exposes JSON-safe catalogue fields only", () => {
+  const pub = publicSkill(skills[0]);
+  assert.deepEqual(Object.keys(pub).sort(), ["category", "description", "example", "path", "slug", "tags", "title"]);
+  assert.equal(JSON.parse(JSON.stringify(pub)).slug, skills[0].slug);
 });
