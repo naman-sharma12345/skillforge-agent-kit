@@ -19,6 +19,7 @@ cd skillforge-agent-kit
 node bin/skillforge.mjs list                     # browse all skills
 node bin/skillforge.mjs search debugging         # find the right one
 node bin/skillforge.mjs install code-review --to .claude/skills
+node bin/skillforge.mjs install-pack backend --to .claude/skills   # curated role bundle
 node bin/skillforge.mjs install-all --to .agent-skills
 node bin/skillforge.mjs search security --json   # script-friendly output
 ```
@@ -156,11 +157,31 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 | `skillforge show <slug>` | Print a skill's full `SKILL.md` |
 | `skillforge install <slug> [--to <dir>]` | Copy a skill into a target directory |
 | `skillforge install-all [--to <dir>]` | Install the whole kit |
+| `skillforge packs [--json]` | List curated skill packs (role bundles) |
+| `skillforge install-pack <name> [--to <dir>]` | Install a whole pack: `backend`, `frontend`, `mobile`, `sre`, `ai-builder`, `founder` |
 | `skillforge new <slug> [--category <name>]` | Scaffold a new skill that passes validation |
 | `skillforge validate [--json]` | Validate every skill's format (warnings for weak trigger phrases) |
 | `skillforge categories [--json]` | Category counts |
 
 Zero dependencies. Node ≥ 18. `npm test` runs the test suite.
+
+### Skill packs
+
+Don't want all 42? Install a curated bundle for your role:
+
+```bash
+node bin/skillforge.mjs packs                       # see every pack and its skills
+node bin/skillforge.mjs install-pack sre --to .claude/skills
+```
+
+| Pack | For |
+|---|---|
+| `backend` | APIs, migrations, caching, jobs, performance, secrets |
+| `frontend` | Components, React performance, accessibility, feature work |
+| `mobile` | Mobile debugging, offline sync, store releases |
+| `sre` | Incidents, CI triage, flaky tests, containers, releases |
+| `ai-builder` | Prompting, RAG, agent evaluation, ML experiments |
+| `founder` | Research, planning, meetings, writing, product story |
 
 ## Anatomy of a skill
 
@@ -207,7 +228,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 
 - [x] More categories: security, mobile, AI/ML, frontend, backend, career (42 skills, 14 categories)
 - [x] `skillforge new <slug>` scaffolding command and `--json` output
-- [ ] Skill packs (curated bundles per role: backend, frontend, SRE, founder)
+- [x] Skill packs (curated bundles per role: backend, frontend, mobile, SRE, AI builder, founder)
 - [ ] Design and data-science categories
 - [ ] Community skill ratings and install counts
 - [ ] One-click install for popular agents
