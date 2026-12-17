@@ -1,7 +1,7 @@
 {
   "name": "skillforge-agent-kit",
-  "version": "1.0.0",
-  "description": "Production-ready AI agent skills (SKILL.md) with a zero-dependency CLI, validator and searchable catalogue",
+  "version": "1.1.0",
+  "description": "36 production-ready AI agent skills (SKILL.md) with a zero-dependency CLI, validator and searchable catalogue",
   "type": "module",
   "bin": {
     "skillforge": "bin/skillforge.mjs"

@@ -1,10 +1,10 @@
-import { readdir, readFile, mkdir, copyFile, stat } from "node:fs/promises";
+import { readdir, readFile, mkdir, copyFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const SKILLS_DIR = path.join(ROOT, "skills");
-export const CATEGORIES = ["Coding", "Debugging", "Review", "Research", "Writing", "Data", "DevOps", "Productivity"];
+export const CATEGORIES = ["Coding", "Debugging", "Review", "Research", "Writing", "Data", "DevOps", "Productivity", "Security", "Mobile", "AI", "Frontend", "Backend", "Career"];
 
 export function parseFrontmatter(text) {
   const m = String(text).match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
@@ -35,6 +35,74 @@ export function validateSkill(slug, text) {
   return errors;
 }
 
+export function skillWarnings(slug, text) {
+  const warnings = [];
+  const { data, body } = parseFrontmatter(text);
+  if (data.description && !/^use when\b/i.test(data.description.trim()))
+    warnings.push('description should start with a trigger phrase ("Use when...") so agents know when to load it');
+  if (data.description && data.description.length > 220)
+    warnings.push("description is long (>220 chars); agents match on it, keep it tight");
+  const steps = (body.match(/^\d+\.\s/gm) ?? []).length;
+  if (steps > 0 && steps < 4) warnings.push(`workflow has only ${steps} steps; most good skills need 4-7`);
+  if (!body.includes("## Example prompt") || !/## Example prompt\s*\n+>\s*\S/.test(body))
+    warnings.push("example prompt should be a quoted, realistic request");
+  return warnings;
+}
+
+export function skillTemplate(slug, category = "Coding") {
+  const title = slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+  return `---
+name: ${slug}
+description: Use when ${slug.replaceAll("-", " ")} is the task at hand and a repeatable procedure beats improvising.
+category: ${category}
+tags: ${slug.split("-")[0]},workflow
+---
+
+# ${title}
+
+Use when ${slug.replaceAll("-", " ")} is the task at hand and a repeatable procedure beats improvising.
+
+## Workflow
+
+1. Restate the goal, constraints and definition of done before starting; ask only if a missing fact changes the approach.
+2. Gather the relevant context (code, data, docs, prior decisions) and note assumptions explicitly.
+3. Do the smallest version that proves the approach, then expand to the full scope.
+4. Verify the result against the definition of done with tests, measurements or a checklist — not by eyeballing.
+5. Summarise what changed, what was verified, and any follow-ups or risks left open.
+
+## Guardrails
+
+- Prefer the project's existing conventions over personal preference.
+- Never claim verification you did not actually run.
+- Stop and surface blockers early instead of silently working around them.
+
+## Output
+
+A completed result with verification evidence, key decisions, and open follow-ups listed.
+
+## Example prompt
+
+> Help me with ${slug.replaceAll("-", " ")} for this project, following the workflow and guardrails.
+`;
+}
+
+export async function scaffoldSkill(slug, { category = "Coding", dir = SKILLS_DIR } = {}) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug ?? "")) throw new Error(`slug "${slug ?? ""}" must be kebab-case`);
+  if (!CATEGORIES.includes(category)) throw new Error(`category "${category}" must be one of: ${CATEGORIES.join(", ")}`);
+  const destDir = path.join(path.resolve(dir), slug);
+  const dest = path.join(destDir, "SKILL.md");
+  try { await stat(dest); throw new Error(`skill already exists: ${dest}`); } catch (e) { if (e.code !== "ENOENT") throw e; }
+  await mkdir(destDir, { recursive: true });
+  const text = skillTemplate(slug, category);
+  await writeFile(dest, text, { flag: "wx" });
+  return { dest, errors: validateSkill(slug, text), warnings: skillWarnings(slug, text) };
+}
+
+export function publicSkill(s) {
+  const { slug, title, category, tags, description, example, path: p } = s;
+  return { slug, title, category, tags, description, example, path: p };
+}
+
 export async function loadSkills(dir = SKILLS_DIR) {
   const entries = await readdir(dir, { withFileTypes: true });
   const skills = [];
@@ -49,6 +117,7 @@ export async function loadSkills(dir = SKILLS_DIR) {
       example: (body.match(/## Example prompt\s*\n+>\s*(.+)/) ?? [])[1] ?? "",
       path: `skills/${e.name}/SKILL.md`, file, text,
       errors: validateSkill(e.name, text),
+      warnings: skillWarnings(e.name, text),
     });
   }
   return skills;

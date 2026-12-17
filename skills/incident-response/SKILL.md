@@ -1,13 +1,13 @@
 ---
 name: incident-response
-description: Use during or after a production incident: triage, mitigation, comms and postmortem.
+description: Use when a production incident is happening or just ended: triage, mitigation, comms and postmortem.
 category: DevOps
 tags: incident,sre,oncall
 ---
 
 # Incident Response
 
-Use during or after a production incident: triage, mitigation, comms and postmortem.
+Use when a production incident is happening or just ended: triage, mitigation, comms and postmortem.
 
 ## Workflow
 

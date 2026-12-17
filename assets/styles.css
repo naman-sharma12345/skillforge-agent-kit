@@ -26,3 +26,8 @@ h1{font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.02;margin:52px 0 18px;letter
 footer{color:var(--muted);padding:24px 20px 44px}footer a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}h1{margin-top:34px}}
+.install-line{display:block;padding:9px 11px;border:1px dashed var(--line);overflow-x:auto;white-space:nowrap;color:var(--muted)}
+.actions{flex-wrap:wrap}.actions button,.actions a{min-width:120px}
+.cat-count{opacity:.75;font-size:.85em}
+.empty{grid-column:1/-1;text-align:center;border:1px dashed var(--line);border-radius:18px;padding:44px 20px;color:var(--muted)}
+.empty h3{color:var(--text);margin:0 0 8px}.empty button{margin-top:14px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--text);cursor:pointer;font-weight:600}

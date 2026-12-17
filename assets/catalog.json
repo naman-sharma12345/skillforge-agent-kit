@@ -1,29 +1,30 @@
 [
   {
-    "slug": "feature-implementation",
-    "title": "Feature Implementation",
-    "category": "Coding",
+    "slug": "accessibility-audit",
+    "title": "Accessibility Audit",
+    "category": "Frontend",
     "tags": [
-      "coding",
-      "feature",
-      "tests"
+      "accessibility",
+      "a11y",
+      "frontend"
     ],
-    "description": "Use when implementing a new feature or endpoint in an existing codebase, from a ticket, spec or user request.",
-    "example": "Implement password-reset email flow following the existing auth patterns, with tests.",
-    "path": "skills/feature-implementation/SKILL.md"
+    "description": "Use when auditing a page or component for accessibility: keyboard, screen readers, contrast, and focus management.",
+    "example": "Audit our checkout page for accessibility before launch.",
+    "path": "skills/accessibility-audit/SKILL.md"
   },
   {
-    "slug": "refactor-safely",
-    "title": "Refactor Safely",
-    "category": "Coding",
+    "slug": "agent-evaluation",
+    "title": "AI Agent Evaluation",
+    "category": "Productivity",
     "tags": [
-      "refactor",
-      "cleanup",
-      "tests"
+      "ai",
+      "agents",
+      "evaluation",
+      "llm"
     ],
-    "description": "Use when restructuring code without changing behaviour: extracting modules, renaming, removing duplication or paying down tech debt.",
-    "example": "Extract the billing calculations from the 900-line controller into a service, behaviour unchanged.",
-    "path": "skills/refactor-safely/SKILL.md"
+    "description": "Use when evaluating an AI agent or prompt change: designing test cases, scoring outputs, or comparing models.",
+    "example": "Evaluate whether the new support-agent prompt is actually better than the old one.",
+    "path": "skills/agent-evaluation/SKILL.md"
   },
   {
     "slug": "api-design",
@@ -39,186 +40,17 @@
     "path": "skills/api-design/SKILL.md"
   },
   {
-    "slug": "systematic-debugging",
-    "title": "Systematic Debugging",
-    "category": "Debugging",
+    "slug": "caching-strategies",
+    "title": "Caching Strategies",
+    "category": "Backend",
     "tags": [
-      "debugging",
-      "bug",
-      "root-cause"
+      "caching",
+      "backend",
+      "performance"
     ],
-    "description": "Use when a bug, crash or wrong output needs a root cause, not a guess.",
-    "example": "Users intermittently get logged out after deploy \u2014 find out why.",
-    "path": "skills/systematic-debugging/SKILL.md"
-  },
-  {
-    "slug": "flaky-test-hunter",
-    "title": "Flaky Test Hunter",
-    "category": "Debugging",
-    "tags": [
-      "tests",
-      "flaky",
-      "ci"
-    ],
-    "description": "Use when tests pass locally but fail intermittently in CI, or vice versa.",
-    "example": "CI fails on checkout.spec about one run in five \u2014 hunt it down.",
-    "path": "skills/flaky-test-hunter/SKILL.md"
-  },
-  {
-    "slug": "performance-profiling",
-    "title": "Performance Profiling",
-    "category": "Debugging",
-    "tags": [
-      "performance",
-      "profiling",
-      "optimisation"
-    ],
-    "description": "Use when something is slow and you need measured improvement, not vibes.",
-    "example": "The dashboard takes 8 seconds to load \u2014 profile and fix the worst offender.",
-    "path": "skills/performance-profiling/SKILL.md"
-  },
-  {
-    "slug": "code-review",
-    "title": "Code Review",
-    "category": "Review",
-    "tags": [
-      "review",
-      "quality",
-      "pr"
-    ],
-    "description": "Use when reviewing a pull request or diff for correctness, clarity and risk.",
-    "example": "Review this PR that adds CSV export \u2014 focus on correctness and edge cases.",
-    "path": "skills/code-review/SKILL.md"
-  },
-  {
-    "slug": "security-review",
-    "title": "Security Review",
-    "category": "Review",
-    "tags": [
-      "security",
-      "owasp",
-      "auth"
-    ],
-    "description": "Use when reviewing code for security issues: auth, input handling, secrets, dependencies or data exposure.",
-    "example": "Security-review the new file-upload endpoint before we ship.",
-    "path": "skills/security-review/SKILL.md"
-  },
-  {
-    "slug": "pr-description",
-    "title": "PR Description Writer",
-    "category": "Review",
-    "tags": [
-      "pr",
-      "docs",
-      "communication"
-    ],
-    "description": "Use when writing or improving a pull request title and description from a diff.",
-    "example": "Write the PR description for this diff adding rate limiting.",
-    "path": "skills/pr-description/SKILL.md"
-  },
-  {
-    "slug": "deep-research",
-    "title": "Deep Research",
-    "category": "Research",
-    "tags": [
-      "research",
-      "sources",
-      "synthesis"
-    ],
-    "description": "Use when a question needs evidence from multiple sources, compared and synthesised \u2014 not a single search result.",
-    "example": "Research whether we should adopt WebSockets or SSE for live notifications.",
-    "path": "skills/deep-research/SKILL.md"
-  },
-  {
-    "slug": "fact-check",
-    "title": "Fact Check",
-    "category": "Research",
-    "tags": [
-      "fact-check",
-      "verification",
-      "sources"
-    ],
-    "description": "Use when verifying a claim, statistic, quote or news story before repeating or publishing it.",
-    "example": "Fact-check this stat about remote-work productivity before I post it.",
-    "path": "skills/fact-check/SKILL.md"
-  },
-  {
-    "slug": "competitive-analysis",
-    "title": "Competitive Analysis",
-    "category": "Research",
-    "tags": [
-      "strategy",
-      "market",
-      "competitors"
-    ],
-    "description": "Use when comparing products, tools or companies to inform a decision.",
-    "example": "Compare three error-tracking tools for a 10-person startup.",
-    "path": "skills/competitive-analysis/SKILL.md"
-  },
-  {
-    "slug": "technical-writing",
-    "title": "Technical Writing",
-    "category": "Writing",
-    "tags": [
-      "docs",
-      "writing",
-      "readme"
-    ],
-    "description": "Use when writing or rewriting READMEs, guides, API docs or tutorials for developers.",
-    "example": "Rewrite our README so a new user gets a first success in 5 minutes.",
-    "path": "skills/technical-writing/SKILL.md"
-  },
-  {
-    "slug": "release-notes",
-    "title": "Release Notes",
-    "category": "Writing",
-    "tags": [
-      "release",
-      "changelog",
-      "communication"
-    ],
-    "description": "Use when turning commits/PRs into release notes or a changelog users will actually read.",
-    "example": "Draft release notes for v2.4 from these merged PRs.",
-    "path": "skills/release-notes/SKILL.md"
-  },
-  {
-    "slug": "docs-from-code",
-    "title": "Docs From Code",
-    "category": "Writing",
-    "tags": [
-      "docs",
-      "api",
-      "examples"
-    ],
-    "description": "Use when generating or updating documentation from source code, schemas or CLI help output.",
-    "example": "Generate CLI reference docs from the --help output and source.",
-    "path": "skills/docs-from-code/SKILL.md"
-  },
-  {
-    "slug": "sql-analysis",
-    "title": "SQL Analysis",
-    "category": "Data",
-    "tags": [
-      "sql",
-      "analytics",
-      "database"
-    ],
-    "description": "Use when answering a question with SQL against a database or warehouse.",
-    "example": "How many users who signed up in March were still active in June? Write the SQL.",
-    "path": "skills/sql-analysis/SKILL.md"
-  },
-  {
-    "slug": "data-cleaning",
-    "title": "Data Cleaning",
-    "category": "Data",
-    "tags": [
-      "data",
-      "cleaning",
-      "csv"
-    ],
-    "description": "Use when cleaning, deduplicating or reshaping messy CSV/JSON/spreadsheet data.",
-    "example": "Clean this messy customer CSV and tell me what you changed and why.",
-    "path": "skills/data-cleaning/SKILL.md"
+    "description": "Use when adding or fixing a cache: choosing what to cache, invalidation, stampedes, or stale-data bugs.",
+    "example": "Our product page hammers the database on every sale. Design the caching strategy.",
+    "path": "skills/caching-strategies/SKILL.md"
   },
   {
     "slug": "chart-storytelling",
@@ -243,21 +75,73 @@
       "debugging"
     ],
     "description": "Use when CI is red and you need to know whether it is the code, the tests, or the infrastructure.",
-    "example": "CI went red on main after the dependency update \u2014 triage it.",
+    "example": "CI went red on main after the dependency update — triage it.",
     "path": "skills/ci-failure-triage/SKILL.md"
   },
   {
-    "slug": "incident-response",
-    "title": "Incident Response",
-    "category": "DevOps",
+    "slug": "code-review",
+    "title": "Code Review",
+    "category": "Review",
     "tags": [
-      "incident",
-      "sre",
-      "oncall"
+      "review",
+      "quality",
+      "pr"
     ],
-    "description": "Use during or after a production incident: triage, mitigation, comms and postmortem.",
-    "example": "API error rate just spiked to 20% \u2014 run the incident.",
-    "path": "skills/incident-response/SKILL.md"
+    "description": "Use when reviewing a pull request or diff for correctness, clarity and risk.",
+    "example": "Review this PR that adds CSV export — focus on correctness and edge cases.",
+    "path": "skills/code-review/SKILL.md"
+  },
+  {
+    "slug": "competitive-analysis",
+    "title": "Competitive Analysis",
+    "category": "Research",
+    "tags": [
+      "strategy",
+      "market",
+      "competitors"
+    ],
+    "description": "Use when comparing products, tools or companies to inform a decision.",
+    "example": "Compare three error-tracking tools for a 10-person startup.",
+    "path": "skills/competitive-analysis/SKILL.md"
+  },
+  {
+    "slug": "data-cleaning",
+    "title": "Data Cleaning",
+    "category": "Data",
+    "tags": [
+      "data",
+      "cleaning",
+      "csv"
+    ],
+    "description": "Use when cleaning, deduplicating or reshaping messy CSV/JSON/spreadsheet data.",
+    "example": "Clean this messy customer CSV and tell me what you changed and why.",
+    "path": "skills/data-cleaning/SKILL.md"
+  },
+  {
+    "slug": "database-migrations",
+    "title": "Database Migrations",
+    "category": "Backend",
+    "tags": [
+      "database",
+      "migrations",
+      "backend"
+    ],
+    "description": "Use when changing a database schema in production: adding columns, backfills, indexes, or risky alterations.",
+    "example": "Add a NOT NULL email_verified_at column to a 50M-row users table safely.",
+    "path": "skills/database-migrations/SKILL.md"
+  },
+  {
+    "slug": "deep-research",
+    "title": "Deep Research",
+    "category": "Research",
+    "tags": [
+      "research",
+      "sources",
+      "synthesis"
+    ],
+    "description": "Use when a question needs evidence from multiple sources, compared and synthesised — not a single search result.",
+    "example": "Research whether we should adopt WebSockets or SSE for live notifications.",
+    "path": "skills/deep-research/SKILL.md"
   },
   {
     "slug": "dockerfile-optimizer",
@@ -269,8 +153,73 @@
       "devops"
     ],
     "description": "Use when writing or improving a Dockerfile for size, speed, security and cache efficiency.",
-    "example": "Our image is 1.8GB and builds take 12 minutes \u2014 optimise the Dockerfile.",
+    "example": "Our image is 1.8GB and builds take 12 minutes — optimise the Dockerfile.",
     "path": "skills/dockerfile-optimizer/SKILL.md"
+  },
+  {
+    "slug": "docs-from-code",
+    "title": "Docs From Code",
+    "category": "Writing",
+    "tags": [
+      "docs",
+      "api",
+      "examples"
+    ],
+    "description": "Use when generating or updating documentation from source code, schemas or CLI help output.",
+    "example": "Generate CLI reference docs from the --help output and source.",
+    "path": "skills/docs-from-code/SKILL.md"
+  },
+  {
+    "slug": "fact-check",
+    "title": "Fact Check",
+    "category": "Research",
+    "tags": [
+      "fact-check",
+      "verification",
+      "sources"
+    ],
+    "description": "Use when verifying a claim, statistic, quote or news story before repeating or publishing it.",
+    "example": "Fact-check this stat about remote-work productivity before I post it.",
+    "path": "skills/fact-check/SKILL.md"
+  },
+  {
+    "slug": "feature-implementation",
+    "title": "Feature Implementation",
+    "category": "Coding",
+    "tags": [
+      "coding",
+      "feature",
+      "tests"
+    ],
+    "description": "Use when implementing a new feature or endpoint in an existing codebase, from a ticket, spec or user request.",
+    "example": "Implement password-reset email flow following the existing auth patterns, with tests.",
+    "path": "skills/feature-implementation/SKILL.md"
+  },
+  {
+    "slug": "flaky-test-hunter",
+    "title": "Flaky Test Hunter",
+    "category": "Debugging",
+    "tags": [
+      "tests",
+      "flaky",
+      "ci"
+    ],
+    "description": "Use when tests pass locally but fail intermittently in CI, or vice versa.",
+    "example": "CI fails on checkout.spec about one run in five — hunt it down.",
+    "path": "skills/flaky-test-hunter/SKILL.md"
+  },
+  {
+    "slug": "incident-response",
+    "title": "Incident Response",
+    "category": "DevOps",
+    "tags": [
+      "incident",
+      "sre",
+      "oncall"
+    ],
+    "description": "Use when a production incident is happening or just ended: triage, mitigation, comms and postmortem.",
+    "example": "API error rate just spiked to 20% — run the incident.",
+    "path": "skills/incident-response/SKILL.md"
   },
   {
     "slug": "meeting-notes",
@@ -286,6 +235,189 @@
     "path": "skills/meeting-notes/SKILL.md"
   },
   {
+    "slug": "ml-experiment-tracking",
+    "title": "ML Experiment Tracking",
+    "category": "AI",
+    "tags": [
+      "ml",
+      "experiments",
+      "metrics"
+    ],
+    "description": "Use when running ML experiments and you need comparable, reproducible results instead of notebook archaeology.",
+    "example": "Set up experiment tracking for our churn model and tell me if the new features actually help.",
+    "path": "skills/ml-experiment-tracking/SKILL.md"
+  },
+  {
+    "slug": "mobile-debugging",
+    "title": "Mobile Debugging",
+    "category": "Mobile",
+    "tags": [
+      "mobile",
+      "ios",
+      "android",
+      "debugging"
+    ],
+    "description": "Use when a mobile app crashes, janks, drains battery, or behaves differently on device versus simulator.",
+    "example": "Our Android app freezes for 2 seconds when opening the profile tab on mid-range phones. Debug it.",
+    "path": "skills/mobile-debugging/SKILL.md"
+  },
+  {
+    "slug": "open-source-contribution",
+    "title": "Open Source Contribution",
+    "category": "Career",
+    "tags": [
+      "open-source",
+      "github",
+      "career"
+    ],
+    "description": "Use when contributing to an open-source project: finding issues, following maintainer rules, and getting PRs merged.",
+    "example": "Find me a good first issue in a mid-sized TypeScript repo and prepare the PR.",
+    "path": "skills/open-source-contribution/SKILL.md"
+  },
+  {
+    "slug": "performance-profiling",
+    "title": "Performance Profiling",
+    "category": "Debugging",
+    "tags": [
+      "performance",
+      "profiling",
+      "optimisation"
+    ],
+    "description": "Use when something is slow and you need measured improvement, not vibes.",
+    "example": "The dashboard takes 8 seconds to load — profile and fix the worst offender.",
+    "path": "skills/performance-profiling/SKILL.md"
+  },
+  {
+    "slug": "pr-description",
+    "title": "PR Description Writer",
+    "category": "Review",
+    "tags": [
+      "pr",
+      "docs",
+      "communication"
+    ],
+    "description": "Use when writing or improving a pull request title and description from a diff.",
+    "example": "Write the PR description for this diff adding rate limiting.",
+    "path": "skills/pr-description/SKILL.md"
+  },
+  {
+    "slug": "prompt-engineering",
+    "title": "Prompt Engineering",
+    "category": "AI",
+    "tags": [
+      "prompts",
+      "llm",
+      "evaluation"
+    ],
+    "description": "Use when a prompt is unreliable, too verbose, or fails on edge cases and needs systematic improvement.",
+    "example": "Our support-ticket classifier prompt mislabels refunds as billing. Improve it systematically.",
+    "path": "skills/prompt-engineering/SKILL.md"
+  },
+  {
+    "slug": "rag-pipeline",
+    "title": "RAG Pipeline",
+    "category": "AI",
+    "tags": [
+      "rag",
+      "retrieval",
+      "embeddings"
+    ],
+    "description": "Use when building or debugging retrieval-augmented generation: chunking, embeddings, search quality, or grounded answers.",
+    "example": "Our docs chatbot hallucinates API parameters. Diagnose the RAG pipeline.",
+    "path": "skills/rag-pipeline/SKILL.md"
+  },
+  {
+    "slug": "react-performance",
+    "title": "React Performance",
+    "category": "Frontend",
+    "tags": [
+      "react",
+      "performance",
+      "frontend"
+    ],
+    "description": "Use when a React app re-renders too much, feels sluggish, or bundle size is hurting load times.",
+    "example": "Our dashboard re-renders the whole table on every keystroke in search. Fix the performance.",
+    "path": "skills/react-performance/SKILL.md"
+  },
+  {
+    "slug": "refactor-safely",
+    "title": "Refactor Safely",
+    "category": "Coding",
+    "tags": [
+      "refactor",
+      "cleanup",
+      "tests"
+    ],
+    "description": "Use when restructuring code without changing behaviour: extracting modules, renaming, removing duplication or paying down tech debt.",
+    "example": "Extract the billing calculations from the 900-line controller into a service, behaviour unchanged.",
+    "path": "skills/refactor-safely/SKILL.md"
+  },
+  {
+    "slug": "release-notes",
+    "title": "Release Notes",
+    "category": "Writing",
+    "tags": [
+      "release",
+      "changelog",
+      "communication"
+    ],
+    "description": "Use when turning commits/PRs into release notes or a changelog users will actually read.",
+    "example": "Draft release notes for v2.4 from these merged PRs.",
+    "path": "skills/release-notes/SKILL.md"
+  },
+  {
+    "slug": "secure-code-review",
+    "title": "Secure Code Review",
+    "category": "Security",
+    "tags": [
+      "security",
+      "review",
+      "owasp"
+    ],
+    "description": "Use when doing a focused security pass over a diff or module: auth, injection, secrets, crypto, or data exposure.",
+    "example": "Do a secure code review of this password-reset endpoint diff.",
+    "path": "skills/secure-code-review/SKILL.md"
+  },
+  {
+    "slug": "security-review",
+    "title": "Security Review",
+    "category": "Review",
+    "tags": [
+      "security",
+      "owasp",
+      "auth"
+    ],
+    "description": "Use when reviewing code for security issues: auth, input handling, secrets, dependencies or data exposure.",
+    "example": "Security-review the new file-upload endpoint before we ship.",
+    "path": "skills/security-review/SKILL.md"
+  },
+  {
+    "slug": "sql-analysis",
+    "title": "SQL Analysis",
+    "category": "Data",
+    "tags": [
+      "sql",
+      "analytics",
+      "database"
+    ],
+    "description": "Use when answering a question with SQL against a database or warehouse.",
+    "example": "How many users who signed up in March were still active in June? Write the SQL.",
+    "path": "skills/sql-analysis/SKILL.md"
+  },
+  {
+    "slug": "systematic-debugging",
+    "title": "Systematic Debugging",
+    "category": "Debugging",
+    "tags": [
+      "debugging",
+      "bug",
+      "root-cause"
+    ],
+    "description": "Use when a bug, crash or wrong output needs a root cause, not a guess.",
+    "example": "Users intermittently get logged out after deploy — find out why.",
+    "path": "skills/systematic-debugging/SKILL.md"
+  },
+  {
     "slug": "task-breakdown",
     "title": "Task Breakdown & Estimation",
     "category": "Productivity",
@@ -299,17 +431,42 @@
     "path": "skills/task-breakdown/SKILL.md"
   },
   {
-    "slug": "agent-evaluation",
-    "title": "AI Agent Evaluation",
-    "category": "Productivity",
+    "slug": "technical-interview-prep",
+    "title": "Technical Interview Prep",
+    "category": "Career",
     "tags": [
-      "ai",
-      "agents",
-      "evaluation",
-      "llm"
+      "interview",
+      "career",
+      "algorithms"
     ],
-    "description": "Use when evaluating an AI agent or prompt change: designing test cases, scoring outputs, or comparing models.",
-    "example": "Evaluate whether the new support-agent prompt is actually better than the old one.",
-    "path": "skills/agent-evaluation/SKILL.md"
+    "description": "Use when preparing for technical interviews: coding rounds, system design, or behavioural stories.",
+    "example": "I have a backend interview in two weeks: one coding round, one system design. Build my prep plan.",
+    "path": "skills/technical-interview-prep/SKILL.md"
+  },
+  {
+    "slug": "technical-writing",
+    "title": "Technical Writing",
+    "category": "Writing",
+    "tags": [
+      "docs",
+      "writing",
+      "readme"
+    ],
+    "description": "Use when writing or rewriting READMEs, guides, API docs or tutorials for developers.",
+    "example": "Rewrite our README so a new user gets a first success in 5 minutes.",
+    "path": "skills/technical-writing/SKILL.md"
+  },
+  {
+    "slug": "threat-modeling",
+    "title": "Threat Modeling",
+    "category": "Security",
+    "tags": [
+      "security",
+      "threat-model",
+      "stride"
+    ],
+    "description": "Use when designing a feature or reviewing a system for threats before code is written, or when a security review needs structure.",
+    "example": "Threat-model our new file-upload feature: users upload PDFs, we store them in S3 and parse them in a worker.",
+    "path": "skills/threat-modeling/SKILL.md"
   }
 ]
