@@ -17,11 +17,11 @@ git clone https://github.com/naman-sharma12345/skillforge-agent-kit.git
 cd skillforge-agent-kit
 
 node bin/skillforge.mjs list                     # browse all skills
-node bin/skillforge.mjs search debugging         # find the right one
+node bin/skillforge.mjs search ci flaky          # multi-term: every word must match, best first
 node bin/skillforge.mjs install code-review --to .claude/skills
 node bin/skillforge.mjs install-pack backend --to .claude/skills   # curated role bundle
 node bin/skillforge.mjs install-all --to .agent-skills
-node bin/skillforge.mjs search security --json   # script-friendly output
+node bin/skillforge.mjs search security --json   # script-friendly output (includes relevance scores)
 ```
 
 Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That's it — they're plain Markdown with YAML frontmatter.
@@ -171,8 +171,9 @@ Full walkthrough, per-agent paths and troubleshooting: [Using Skillforge with Co
 
 | Command | What it does |
 |---|---|
-| `skillforge list [--category <name>] [--json]` | List skills |
-| `skillforge search <query> [--json]` | Search name, tags, category, description |
+| `skillforge list [--category <name>] [--sort relevance\|title\|category] [--limit <n>] [--json]` | List skills |
+| `skillforge search <query> [--category <name>] [--sort <mode>] [--limit <n>] [--json]` | Multi-term search (every word must match) with the web catalogue's relevance ranking — literally the same shared module, so CLI and catalogue never disagree. `--json` adds a relevance `score`; a typo'd query gets a "Did you mean…?" suggestion instead of a dead end |
+| `skillforge daily [--json]` | Today's skill of the day — the same deterministic pick as the web catalogue, rotating by UTC date |
 | `skillforge show <slug>` | Print a skill's full `SKILL.md` |
 | `skillforge install <slug> [--to <dir>]` | Copy a skill into a target directory |
 | `skillforge install-all [--to <dir>]` | Install the whole kit |
@@ -260,6 +261,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 - [x] One-click install for popular agents (`skillforge setup claude|codex|cursor|copilot|gemini|generic`, with `--dry-run`)
 - [x] `skillforge doctor` / `skillforge update` for installed copies (drift check + refresh, unknown skills untouched)
 - [x] Catalogue discovery: multi-term relevance search, sorting, shareable filter URLs, skill of the day
+- [x] CLI search parity: ranked multi-term `search` with `--sort`/`--limit`/scores, did-you-mean suggestions, `skillforge daily`
 
 ## Contributing
 
