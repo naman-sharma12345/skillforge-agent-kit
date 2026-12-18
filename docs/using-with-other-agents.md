@@ -26,7 +26,7 @@ running it from the project root. For non-Claude agents it installs the
 skills into `.agent-skills/` and writes the instructions file from the
 table below. If that file already exists, setup refuses to overwrite it
 without `--force` — and writes nothing at all, so you never get a
-half-finished install. Re-running setup with `--force` is how you update.
+half-finished install. To refresh later, see [Keeping skills up to date](#keeping-skills-up-to-date) (`doctor` / `update`, or re-run setup with `--force`).
 
 ## Claude Code (native skills)
 
@@ -98,14 +98,26 @@ and regenerate rather than patch.
 
 ## Keeping skills up to date
 
+Installed skills are plain copies, so they drift as the kit improves — or as
+you tweak them locally. Two commands manage that:
+
 ```bash
-git -C skillforge-agent-kit pull
-node skillforge-agent-kit/bin/skillforge.mjs export codex --pack backend --force
+node bin/skillforge.mjs doctor    # how do my installed copies compare?
+node bin/skillforge.mjs update --dry-run   # preview a refresh
+node bin/skillforge.mjs update    # refresh known copies to the kit version
 ```
 
-Re-running with the same selector overwrites the generated file with the
-newer skill text. If you hand-merged skills into your own instructions file,
-re-export to a temporary path and diff instead, so your edits survive.
+`doctor` looks in `.agent-skills/` (or `.claude/skills/` for a Claude-only
+setup; point `--to <dir>` anywhere else) and reports each copy as `current`,
+`differs`, `invalid`, `unknown` or `missing-file`. A copy that merely
+`differs` could be your own edit or an older kit version — the CLI cannot
+tell, so it says so instead of guessing. `doctor` exits 1 unless everything
+is current, which makes it usable as a CI check. `update` refreshes known
+kit skills (overwriting local edits to those copies — preview with
+`--dry-run` first) and never touches skills that are not in the kit, so your
+own skills in the same folder are safe. For the single-file export
+(`AGENTS.md` and friends), re-run `setup --force` or `export --force` with
+the same selection.
 
 ## Checking it actually works
 
