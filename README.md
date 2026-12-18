@@ -1,10 +1,10 @@
 # ⚒️ Skillforge Agent Kit
 
-**Give your AI agent actual skills.** 42 production-ready, copy-paste `SKILL.md` skills for Claude Code, Codex and other coding agents — plus a zero-dependency CLI, a validator, and a searchable web catalogue.
+**Give your AI agent actual skills.** 48 production-ready, copy-paste `SKILL.md` skills for Claude Code, Codex and other coding agents — plus a zero-dependency CLI, a validator, and a searchable web catalogue.
 
 [![CI](https://github.com/naman-sharma12345/skillforge-agent-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/naman-sharma12345/skillforge-agent-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-42-orange.svg)](#the-skills)
+[![Skills](https://img.shields.io/badge/skills-48-orange.svg)](#the-skills)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 [![Node](https://img.shields.io/badge/node-%E2%89%A518-339933.svg)](package.json)
 
@@ -150,6 +150,22 @@ Full walkthrough, per-agent paths and troubleshooting: [Using Skillforge with Co
 | [Technical Interview Prep](skills/technical-interview-prep/SKILL.md) | Use when preparing for technical interviews: coding rounds, system design, or behavioural stories. |
 | [Portfolio Case Study](skills/portfolio-case-study/SKILL.md) | Use when turning a project into a portfolio case study or work sample that shows problem, decisions, trade-offs and measured results. |
 
+### Design
+
+| Skill | What it does |
+|---|---|
+| [UI Design Critique](skills/ui-design-critique/SKILL.md) | Use when reviewing a screen, mockup or flow for usability, hierarchy and consistency before it ships. |
+| [User Journey Mapping](skills/user-journey-mapping/SKILL.md) | Use when mapping how a user gets from first hearing about a product to achieving their goal, to find drop-off and friction. |
+| [Design Handoff](skills/design-handoff/SKILL.md) | Use when handing a design to engineering (or reviewing one) so it can be built without guesswork or rework. |
+
+### Data Science
+
+| Skill | What it does |
+|---|---|
+| [Exploratory Data Analysis](skills/exploratory-data-analysis/SKILL.md) | Use when exploring a new dataset to understand its shape, quality and patterns before modelling or reporting. |
+| [A/B Test Analysis](skills/ab-test-analysis/SKILL.md) | Use when designing or analysing an A/B test so the result is a decision, not a p-value screenshot. |
+| [Feature Engineering](skills/feature-engineering/SKILL.md) | Use when turning raw data into model features that improve predictions without leaking the future. |
+
 ## CLI
 
 | Command | What it does |
@@ -160,7 +176,7 @@ Full walkthrough, per-agent paths and troubleshooting: [Using Skillforge with Co
 | `skillforge install <slug> [--to <dir>]` | Copy a skill into a target directory |
 | `skillforge install-all [--to <dir>]` | Install the whole kit |
 | `skillforge packs [--json]` | List curated skill packs (role bundles) |
-| `skillforge install-pack <name> [--to <dir>]` | Install a whole pack: `backend`, `frontend`, `mobile`, `sre`, `ai-builder`, `founder` |
+| `skillforge install-pack <name> [--to <dir>]` | Install a whole pack: `backend`, `frontend`, `mobile`, `sre`, `ai-builder`, `designer`, `data-scientist`, `founder` |
 | `skillforge new <slug> [--category <name>]` | Scaffold a new skill that passes validation |
 | `skillforge validate [--json]` | Validate every skill's format (warnings for weak trigger phrases) |
 | `skillforge export <agent> [--pack <name>] [--category <name>] [<slug>...]` | Export skills as one instructions file for `codex`, `cursor`, `copilot`, `gemini` or `generic` (`--to <file>`, `--force`) |
@@ -170,7 +186,7 @@ Zero dependencies. Node ≥ 18. `npm test` runs the test suite.
 
 ### Skill packs
 
-Don't want all 42? Install a curated bundle for your role:
+Don't want all 48? Install a curated bundle for your role:
 
 ```bash
 node bin/skillforge.mjs packs                       # see every pack and its skills
@@ -184,6 +200,8 @@ node bin/skillforge.mjs install-pack sre --to .claude/skills
 | `mobile` | Mobile debugging, offline sync, store releases |
 | `sre` | Incidents, CI triage, flaky tests, containers, releases |
 | `ai-builder` | Prompting, RAG, agent evaluation, ML experiments |
+| `designer` | Critique, journeys, handoff, design systems, accessibility |
+| `data-scientist` | Cleaning, EDA, A/B tests, features, SQL, charts |
 | `founder` | Research, planning, meetings, writing, product story |
 
 ## Anatomy of a skill
@@ -232,7 +250,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 - [x] More categories: security, mobile, AI/ML, frontend, backend, career (42 skills, 14 categories)
 - [x] `skillforge new <slug>` scaffolding command and `--json` output
 - [x] Skill packs (curated bundles per role: backend, frontend, mobile, SRE, AI builder, founder)
-- [ ] Design and data-science categories
+- [x] Design and data-science categories (48 skills, 16 categories)
 - [ ] Community skill ratings and install counts
 - [x] Export to popular agents (`skillforge export codex|cursor|copilot|gemini|generic`)
 - [ ] One-click install for popular agents
