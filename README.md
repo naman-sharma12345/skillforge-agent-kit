@@ -26,7 +26,7 @@ node bin/skillforge.mjs search security --json   # script-friendly output
 
 Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That's it — they're plain Markdown with YAML frontmatter.
 
-**Web catalogue:** open `index.html` via any static server (`npm start`, then http://localhost:4173) to search, filter and copy skills in the browser.
+**Web catalogue:** open `index.html` via any static server (`npm start`, then http://localhost:4173) to search, filter and copy skills in the browser. Every card has a **Details** view with the full workflow, guardrails and example, deep-linkable as `?skill=<slug>` (e.g. `?skill=systematic-debugging`).
 
 ## Use it with your agent
 
@@ -218,7 +218,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 
 **How do skills trigger?** Agents match your request against each skill's `description`, which is why every description starts with "Use when…" and the validator warns if yours doesn't.
 
-**Can I write my own skill?** Yes — `node bin/skillforge.mjs new my-skill --category AI` scaffolds one that passes validation. Make the workflow specific, run `npm run build:catalog` and `npm test`, then open a PR.
+**Can I write my own skill?** Yes — `node bin/skillforge.mjs new my-skill --category AI` scaffolds one that passes validation, and [Your first skill](docs/your-first-skill.md) walks through trigger descriptions, workflows and guardrails step by step. Then run `npm run build:catalog` and `npm test`, and open a PR.
 
 **Is this just prompts?** A skill is a procedure: trigger, workflow, guardrails, output definition and an example. The validator enforces that shape so skills stay consistent and loadable.
 
@@ -235,7 +235,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 
 ## Contributing
 
-Adding a skill takes about five minutes — see [CONTRIBUTING.md](CONTRIBUTING.md). Starter tasks are labelled `good first issue`. Contributors with a merged PR can ask for collaborator access; category maintainers are especially welcome.
+Adding a skill takes about five minutes — see [CONTRIBUTING.md](CONTRIBUTING.md), or the full walkthrough in [Your first skill](docs/your-first-skill.md). Starter tasks are labelled `good first issue`. Contributors with a merged PR can ask for collaborator access; category maintainers are especially welcome.
 
 ## License
 

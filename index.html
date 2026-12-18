@@ -48,6 +48,21 @@
     <p>Works with any agent that reads Markdown skill files. Validate your own skills with <code>node bin/skillforge.mjs validate</code>.</p>
   </section>
 </main>
+<dialog id="detail" class="detail" aria-labelledby="detail-title">
+  <div class="detail-head">
+    <div>
+      <h2 id="detail-title">Skill</h2>
+      <div class="meta" id="detail-meta"></div>
+    </div>
+    <button type="button" data-detail-close aria-label="Close skill details">✕</button>
+  </div>
+  <code class="install-line" id="detail-install"></code>
+  <div class="actions detail-actions">
+    <button type="button" data-detail-copy>Copy SKILL.md</button>
+    <button type="button" data-detail-install>Copy install cmd</button>
+  </div>
+  <div id="detail-body" class="detail-body"></div>
+</dialog>
 <footer class="wrap"><p>MIT licensed · Built in the open · <a href="https://github.com/naman-sharma12345/skillforge-agent-kit">Star it on GitHub</a> if it helps your agent ship better work.</p></footer>
 <script type="module" src="assets/app.js"></script>
 </body>

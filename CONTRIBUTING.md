@@ -1,6 +1,6 @@
 # Contributing to Skillforge Agent Kit
 
-Thanks for helping make AI agents more capable. The fastest path in:
+Thanks for helping make AI agents more capable. New here? [Your first skill](docs/your-first-skill.md) is the full guided walkthrough. The fastest path in:
 
 ## Add a skill in 5 minutes
 
