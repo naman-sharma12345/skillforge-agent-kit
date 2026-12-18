@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const SKILLS_DIR = path.join(ROOT, "skills");
-export const CATEGORIES = ["Coding", "Debugging", "Review", "Research", "Writing", "Data", "DevOps", "Productivity", "Security", "Mobile", "AI", "Frontend", "Backend", "Career"];
+export const CATEGORIES = ["Coding", "Debugging", "Review", "Research", "Writing", "Data", "DevOps", "Productivity", "Security", "Mobile", "AI", "Frontend", "Backend", "Career", "Design", "Data Science"];
 
 export function parseFrontmatter(text) {
   const m = String(text).match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
@@ -165,6 +165,14 @@ export const PACKS = {
   "ai-builder": {
     description: "Building with LLMs: prompts, RAG, evaluation, experiments and checking what the model claims.",
     skills: ["prompt-engineering", "rag-pipeline", "agent-evaluation", "ml-experiment-tracking", "deep-research", "fact-check"],
+  },
+  designer: {
+    description: "Product design end to end: critique, journeys, handoff, accessibility and telling the story with data.",
+    skills: ["ui-design-critique", "user-journey-mapping", "design-handoff", "design-system-components", "accessibility-audit", "chart-storytelling"],
+  },
+  "data-scientist": {
+    description: "From messy data to decisions: cleaning, exploration, experiments, features and honest charts.",
+    skills: ["data-cleaning", "exploratory-data-analysis", "ab-test-analysis", "feature-engineering", "sql-analysis", "chart-storytelling", "ml-experiment-tracking"],
   },
   founder: {
     description: "Small-team leverage: research, planning, meetings, writing and telling the product story.",
