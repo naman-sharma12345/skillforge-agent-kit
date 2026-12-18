@@ -182,6 +182,8 @@ Full walkthrough, per-agent paths and troubleshooting: [Using Skillforge with Co
 | `skillforge validate [--json]` | Validate every skill's format (warnings for weak trigger phrases) |
 | `skillforge export <agent> [--pack <name>] [--category <name>] [<slug>...]` | Export skills as one instructions file for `codex`, `cursor`, `copilot`, `gemini` or `generic` (`--to <file>`, `--force`) |
 | `skillforge setup <agent> [--pack <name>] [--category <name>] [<slug>...]` | One-command setup for `claude`, `codex`, `cursor`, `copilot`, `gemini` or `generic`: install skills + write the agent's instructions file (`--to <project-dir>`, `--dry-run`, `--force`) |
+| `skillforge doctor [--to <dir>] [--json]` | Check installed copies against the kit: current, differs (local edit or older version), invalid, unknown, missing-file. Exits 1 unless everything is current — handy in CI |
+| `skillforge update [--to <dir>] [--dry-run] [--json]` | Refresh installed copies to the kit version; skills that aren't in the kit are left alone. Preview with `--dry-run` |
 | `skillforge categories [--json]` | Category counts |
 
 Zero dependencies. Node ≥ 18. `npm test` runs the test suite.
@@ -256,6 +258,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 - [ ] Community skill ratings and install counts
 - [x] Export to popular agents (`skillforge export codex|cursor|copilot|gemini|generic`)
 - [x] One-click install for popular agents (`skillforge setup claude|codex|cursor|copilot|gemini|generic`, with `--dry-run`)
+- [x] `skillforge doctor` / `skillforge update` for installed copies (drift check + refresh, unknown skills untouched)
 
 ## Contributing
 
