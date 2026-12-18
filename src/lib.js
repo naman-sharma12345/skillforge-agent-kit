@@ -1,6 +1,11 @@
 import { readdir, readFile, mkdir, copyFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+// One search implementation for both surfaces: the CLI imports the exact
+// module the web catalogue ships, so ranking can never drift between them.
+import { searchCatalogue, scoreSkill, skillOfDay, SORT_MODES } from "../assets/catalogue-search.js";
+
+export { SORT_MODES, skillOfDay };
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const SKILLS_DIR = path.join(ROOT, "skills");
@@ -123,13 +128,72 @@ export async function loadSkills(dir = SKILLS_DIR) {
   return skills;
 }
 
-export function searchSkills(skills, query = "", category = "") {
-  const q = query.trim().toLowerCase();
-  return skills.filter((s) => {
-    if (category && s.category.toLowerCase() !== category.toLowerCase()) return false;
-    if (!q) return true;
-    return `${s.slug} ${s.title} ${s.category} ${s.tags.join(" ")} ${s.description}`.toLowerCase().includes(q);
-  });
+// Multi-term AND search with relevance ranking — identical semantics to the
+// web catalogue (shared module above): every term must match somewhere, and
+// title/slug/tag hits outrank description/example hits. `sort` is one of
+// SORT_MODES; `limit` (positive integer) truncates after sorting.
+export function searchSkills(skills, query = "", category = "", { sort = "relevance", limit = 0 } = {}) {
+  if (!SORT_MODES.includes(sort))
+    throw new Error(`Unknown sort: ${sort}. Available sorts: ${SORT_MODES.join(", ")}`);
+  if (limit && (!Number.isInteger(limit) || limit < 1))
+    throw new Error(`--limit must be a positive integer, got "${limit}"`);
+  // Category matching is case-insensitive here (CLI-friendly); the shared
+  // catalogue module compares exactly, so resolve to the canonical spelling.
+  const canonical = category
+    ? CATEGORIES.find((c) => c.toLowerCase() === String(category).trim().toLowerCase()) ?? ""
+    : "";
+  const pool = category && !canonical
+    ? skills.filter((s) => s.category.toLowerCase() === String(category).trim().toLowerCase())
+    : skills;
+  const found = searchCatalogue(pool, { query, category: canonical, sort });
+  return limit ? found.slice(0, limit) : found;
+}
+
+// Ranked results with their relevance scores, for `--json` consumers that
+// want to threshold or display match strength. Score is 0 for an empty query.
+export function searchSkillsScored(skills, query = "", category = "", options = {}) {
+  return searchSkills(skills, query, category, options)
+    .map((skill) => ({ skill, score: scoreSkill(skill, query) }));
+}
+
+function editDistance(a, b) {
+  const rows = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) rows[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1,
+        rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return rows[a.length][b.length];
+}
+
+// "Did you mean…?" for a search that matched nothing: skills whose slug,
+// title words or tags are within a small edit distance of a query term, or
+// share a prefix with one. Suggestions only — never silently substitutes.
+export function suggestSkills(skills, query = "", max = 3) {
+  const terms = String(query).toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 3);
+  if (!terms.length) return [];
+  const scored = [];
+  for (const skill of skills) {
+    // Slug/title words are stronger evidence than tags, so tag matches
+    // carry a small penalty when ranking equally-close suggestions.
+    const words = [
+      ...[...skill.slug.split("-"),
+        ...skill.title.toLowerCase().split(/[^a-z0-9]+/)].map((w) => [w, 0]),
+      ...skill.tags.flatMap((t) => t.toLowerCase().split(/[^a-z0-9]+/)).map((w) => [w, 0.5]),
+    ].filter(([w]) => w.length >= 3);
+    let best = Infinity, bestRaw = Infinity;
+    for (const term of terms)
+      for (const [word, penalty] of words) {
+        const d = word.startsWith(term) || term.startsWith(word) ? 1 : editDistance(term, word);
+        if (d + penalty < best) { best = d + penalty; bestRaw = d; }
+      }
+    const threshold = Math.max(...terms.map((t) => (t.length >= 7 ? 3 : 2)));
+    if (bestRaw <= threshold) scored.push({ skill, distance: best });
+  }
+  return scored
+    .sort((a, b) => a.distance - b.distance || a.skill.slug.localeCompare(b.skill.slug))
+    .slice(0, max)
+    .map(({ skill }) => skill);
 }
 
 export async function installSkill(skill, targetDir) {
