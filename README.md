@@ -31,8 +31,10 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 ## Use it with your agent
 
 - **Claude Code:** install into `.claude/skills/` (project) or `~/.claude/skills/` (personal), then ask naturally — skills trigger from their descriptions.
-- **Codex / other agents:** point the agent at the installed `SKILL.md` files, or paste a skill into your instructions file. The format is deliberately portable Markdown.
+- **Codex / Cursor / Copilot / Gemini:** export a pack as one instructions file in the format your agent reads — `node bin/skillforge.mjs export codex --pack backend` writes `AGENTS.md`, `export cursor` writes `.cursor/rules/skillforge.mdc`, and so on. Export never overwrites an existing file without `--force`.
 - **Any LLM chat:** copy a skill's contents into the conversation as instructions for that task.
+
+Full walkthrough, per-agent paths and troubleshooting: [Using Skillforge with Codex, Cursor and other agents](docs/using-with-other-agents.md).
 
 ## The skills
 
@@ -161,6 +163,7 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 | `skillforge install-pack <name> [--to <dir>]` | Install a whole pack: `backend`, `frontend`, `mobile`, `sre`, `ai-builder`, `founder` |
 | `skillforge new <slug> [--category <name>]` | Scaffold a new skill that passes validation |
 | `skillforge validate [--json]` | Validate every skill's format (warnings for weak trigger phrases) |
+| `skillforge export <agent> [--pack <name>] [--category <name>] [<slug>...]` | Export skills as one instructions file for `codex`, `cursor`, `copilot`, `gemini` or `generic` (`--to <file>`, `--force`) |
 | `skillforge categories [--json]` | Category counts |
 
 Zero dependencies. Node ≥ 18. `npm test` runs the test suite.
@@ -214,7 +217,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 
 **Do I need the CLI?** No. Every skill is a plain `SKILL.md` file — copy it into your agent's skills folder and you're done. The CLI just makes browsing, installing, scaffolding and validating faster.
 
-**Which agents does this work with?** Any agent that reads Markdown skill/instruction files: Claude Code (`.claude/skills/`), Codex and similar tools, or a plain LLM chat where you paste the skill as instructions.
+**Which agents does this work with?** Any agent that reads Markdown skill/instruction files: Claude Code (`.claude/skills/`), or Codex, Cursor, Copilot and Gemini CLI via `skillforge export`, or a plain LLM chat where you paste the skill as instructions. See [Using Skillforge with other agents](docs/using-with-other-agents.md).
 
 **How do skills trigger?** Agents match your request against each skill's `description`, which is why every description starts with "Use when…" and the validator warns if yours doesn't.
 
@@ -231,6 +234,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 - [x] Skill packs (curated bundles per role: backend, frontend, mobile, SRE, AI builder, founder)
 - [ ] Design and data-science categories
 - [ ] Community skill ratings and install counts
+- [x] Export to popular agents (`skillforge export codex|cursor|copilot|gemini|generic`)
 - [ ] One-click install for popular agents
 
 ## Contributing
