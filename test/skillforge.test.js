@@ -107,7 +107,8 @@ test("catalogue detail view is wired up (dialog, button, deep link)", async () =
   assert.match(html, /<dialog id="detail"/);
   assert.match(app, /data-details/);
   assert.match(app, /openDetail/);
-  assert.match(app, /URLSearchParams\(location\.search\)\.get\("skill"\)/);
+  assert.match(app, /parseCatalogueState\(location\.search\)/);
+  assert.match(app, /initial\.skill/);
   // Skill text must be escaped before any Markdown rendering.
   assert.match(app, /const inline = \(t\) => esc\(t\)/);
 });
@@ -234,4 +235,39 @@ test("update refreshes known copies, skips unknown skills, honours dry-run", asy
   assert.equal(await readFile(path.join(dir, "my-own-skill", "SKILL.md"), "utf8"), "mine",
     "unknown skills are never touched");
   await assert.rejects(() => updateInstalled(skills, path.join(dir, "nope")), /No installed skills/);
+});
+
+import { searchCatalogue, skillOfDay, parseCatalogueState, catalogueQuery, scoreSkill } from "../assets/catalogue-search.js";
+
+test("catalogue search is multi-term AND with relevance ranking", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../assets/catalog.json", import.meta.url), "utf8"));
+  const both = searchCatalogue(catalog, { query: "flaky ci" });
+  assert.ok(both.length >= 1 && both.length < searchCatalogue(catalog, { query: "ci" }).length);
+  assert.equal(both[0].slug, "flaky-test-hunter");
+  assert.equal(searchCatalogue(catalog, { query: "flaky zzzz-no-match" }).length, 0);
+  assert.ok(scoreSkill(catalog.find((c) => c.slug === "code-review"), "code review") >
+            scoreSkill(catalog.find((c) => c.slug === "pr-description"), "code review"));
+  const byTitle = searchCatalogue(catalog, { sort: "title" }).map((c) => c.title);
+  assert.deepEqual(byTitle, [...byTitle].sort((a, b) => a.localeCompare(b)));
+  const byCat = searchCatalogue(catalog, { category: "Security", sort: "category" });
+  assert.equal(byCat.length, 3);
+  assert.ok(byCat.every((c) => c.category === "Security"));
+  assert.equal(searchCatalogue(catalog, { sort: "bogus" }).length, catalog.length);
+});
+
+test("catalogue URL state round-trips and skill of the day is deterministic", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../assets/catalog.json", import.meta.url), "utf8"));
+  const state = { query: "flaky ci", category: "Debugging", sort: "title", skill: "flaky-test-hunter" };
+  assert.deepEqual(parseCatalogueState(catalogueQuery(state)), state);
+  assert.equal(catalogueQuery({}), "");
+  assert.equal(parseCatalogueState("?sort=bogus").sort, "relevance");
+  const day = new Date("2026-12-18T10:42:07Z");
+  assert.equal(skillOfDay(catalog, day).slug, skillOfDay([...catalog].reverse(), day).slug,
+    "daily pick must not depend on catalogue order");
+  assert.ok(catalog.some((c) => c.slug === skillOfDay(catalog, day).slug));
+  assert.equal(skillOfDay([], day), null);
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  for (const needle of ['id="daily"', 'id="sort"', 'id="share"']) assert.ok(html.includes(needle), needle);
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes("skill of the day") && readme.includes("Copy share link"));
 });
