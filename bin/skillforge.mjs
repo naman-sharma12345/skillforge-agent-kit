@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, resolveExportSkills, writeExport, setupAgent, SETUP_AGENTS, AGENT_TARGETS, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, resolveExportSkills, writeExport, setupAgent, inspectInstalled, updateInstalled, SETUP_AGENTS, AGENT_TARGETS, CATEGORIES } from "../src/lib.js";
 
 const [cmd = "help", ...args] = process.argv.slice(2);
 const VALUE_FLAGS = new Set(["--category", "--to", "--pack"]);
@@ -32,6 +32,10 @@ Usage:
                                                 agent's instructions file (claude, codex, cursor,
                                                 copilot, gemini, generic) [--to <project-dir>]
                                                 [--dry-run] [--force]
+  skillforge doctor [--to <dir>] [--json]       Check installed copies against the kit
+                                                (default: ./.agent-skills, or ./.claude/skills)
+  skillforge update [--to <dir>] [--dry-run]    Refresh installed copies to the kit version
+                                                [--json] (unknown skills are left alone)
   skillforge categories [--json]                List categories
 
 Categories: ${CATEGORIES.join(", ")}`;
@@ -139,6 +143,55 @@ switch (cmd) {
         console.log("Next: open your agent in this project and ask it to do a task a skill covers — it should follow the workflow.");
       }
       if (result.count === skills.length) console.log("Tip: setting up all skills is a lot of context — a pack (--pack backend) or a few slugs usually works better.");
+    } catch (e) {
+      console.error(e.message);
+      process.exit(1);
+    }
+    break;
+  }
+  case "doctor":
+  case "update": {
+    try {
+      // Default to .agent-skills, but a Claude-only setup lives in .claude/skills.
+      let dir = flag("--to");
+      if (!dir) {
+        dir = ".agent-skills";
+        const probe = await inspectInstalled(skills, dir);
+        if (!probe.exists && (await inspectInstalled(skills, ".claude/skills")).exists) dir = ".claude/skills";
+      }
+      if (cmd === "doctor") {
+        const report = await inspectInstalled(skills, dir);
+        if (hasFlag("--json")) { console.log(JSON.stringify(report, null, 2)); }
+        else if (!report.exists) {
+          console.log(`No installed skills found at ${report.dir}.`);
+          console.log("Install some first: skillforge setup <agent> --pack backend");
+        } else {
+          const marks = { current: "✓", differs: "↻", invalid: "✗", unknown: "?", "missing-file": "✗" };
+          const notes = {
+            current: "matches the kit",
+            differs: "differs from the kit (local edit or older version) — `skillforge update` refreshes it",
+            invalid: "fails validation — `skillforge update` restores the kit version",
+            unknown: "not in the kit — left alone by update",
+            "missing-file": "folder has no SKILL.md — `skillforge update` restores it",
+          };
+          for (const e of report.entries)
+            console.log(`${marks[e.status]} ${e.slug.padEnd(26)} ${e.status} — ${notes[e.status]}${e.errors.length ? ` (${e.errors.join("; ")})` : ""}`);
+          const c = report.counts;
+          console.log(`\n${report.entries.length} installed skill(s) in ${report.dir}: ${c.current ?? 0} current, ${c.differs ?? 0} differs, ${c.invalid ?? 0} invalid, ${c.unknown ?? 0} unknown, ${c["missing-file"] ?? 0} missing-file`);
+        }
+        const healthy = report.exists && report.entries.every((e) => e.status === "current");
+        if (!healthy) process.exit(1);
+      } else {
+        const result = await updateInstalled(skills, dir, { dryRun: hasFlag("--dry-run") });
+        if (hasFlag("--json")) { console.log(JSON.stringify(result, null, 2)); break; }
+        const verb = result.dryRun ? "would refresh" : "refreshed";
+        for (const slug of result.refreshed) console.log(`${verb} ${slug}`);
+        for (const slug of result.skipped) console.log(`skipped ${slug} (not in the kit — left alone)`);
+        console.log(`\n${result.refreshed.length} ${verb}, ${result.alreadyCurrent.length} already current, ${result.skipped.length} skipped (${result.dir})`);
+        if (result.dryRun) console.log("Nothing was written. Re-run without --dry-run to apply.");
+        if (result.refreshed.length && !result.dryRun)
+          console.log("Note: local edits to refreshed skills were overwritten with the kit version.");
+      }
     } catch (e) {
       console.error(e.message);
       process.exit(1);
