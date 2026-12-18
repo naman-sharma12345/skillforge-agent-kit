@@ -271,3 +271,44 @@ export async function writeExport(agent, skills, { to = "", force = false } = {}
   await writeFile(dest, exported.content);
   return { ...exported, dest, bytes: Buffer.byteLength(exported.content) };
 }
+
+// --- One-command setup ------------------------------------------------------
+// `setup` is the one-click path: it writes the agent's instructions file
+// (export) AND installs the individual SKILL.md files, in one command.
+// Claude Code needs no export file — it loads .claude/skills/ directly.
+export const SETUP_AGENTS = {
+  claude: { label: "Claude Code (.claude/skills)", skillsDir: ".claude/skills", file: null },
+  ...Object.fromEntries(Object.entries(AGENT_TARGETS).map(([k, v]) => [k, { ...v, skillsDir: ".agent-skills" }])),
+};
+
+export function planSetup(agent, selected, { root = "." } = {}) {
+  const target = SETUP_AGENTS[agent];
+  if (!target)
+    throw new Error(`Unknown agent: ${agent ?? "(none)"}. Available agents: ${Object.keys(SETUP_AGENTS).join(", ")}`);
+  if (!selected.length) throw new Error("Nothing to set up: no skills selected");
+  const base = path.resolve(root);
+  return {
+    agent, label: target.label, count: selected.length,
+    slugs: selected.map((s) => s.slug),
+    exportFile: target.file ? path.join(base, target.file) : null,
+    skillsDir: path.join(base, target.skillsDir),
+  };
+}
+
+export async function setupAgent(agent, selected, { root = ".", dryRun = false, force = false } = {}) {
+  const plan = planSetup(agent, selected, { root });
+  let wouldOverwrite = false;
+  if (plan.exportFile) {
+    try { await stat(plan.exportFile); wouldOverwrite = true; }
+    catch (e) { if (e.code !== "ENOENT") throw e; }
+  }
+  if (dryRun) return { ...plan, dryRun: true, wouldOverwrite, installed: [] };
+  // Check before writing anything, so a refused setup leaves no half-install.
+  if (wouldOverwrite && !force)
+    throw new Error(`${plan.exportFile} already exists — refusing to overwrite it. Re-run with --force, or use export --to <file> for a custom path. Nothing was written.`);
+  const installed = [];
+  for (const skill of selected) installed.push((await installSkill(skill, plan.skillsDir)).dest);
+  let exported = null;
+  if (plan.exportFile) exported = await writeExport(agent, selected, { to: plan.exportFile, force });
+  return { ...plan, dryRun: false, wouldOverwrite, installed, exported };
+}
