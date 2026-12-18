@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, resolveExportSkills, writeExport, AGENT_TARGETS, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, resolveExportSkills, writeExport, setupAgent, SETUP_AGENTS, AGENT_TARGETS, CATEGORIES } from "../src/lib.js";
 
 const [cmd = "help", ...args] = process.argv.slice(2);
 const VALUE_FLAGS = new Set(["--category", "--to", "--pack"]);
@@ -27,6 +27,11 @@ Usage:
                                                 Export skills as one instructions file for
                                                 codex, cursor, copilot, gemini or generic
                                                 [--to <file>] [--force] (never overwrites silently)
+  skillforge setup <agent> [--pack <name>] [--category <name>] [<slug>...]
+                                                One-command setup: install skills + write the
+                                                agent's instructions file (claude, codex, cursor,
+                                                copilot, gemini, generic) [--to <project-dir>]
+                                                [--dry-run] [--force]
   skillforge categories [--json]                List categories
 
 Categories: ${CATEGORIES.join(", ")}`;
@@ -108,6 +113,32 @@ switch (cmd) {
       const { dest, count, bytes, label } = await writeExport(agent, selected, { to: flag("--to"), force: hasFlag("--force") });
       console.log(`exported ${count} skill(s) for ${label} -> ${dest} (${bytes} bytes)`);
       if (count === skills.length) console.log("Tip: exporting all skills is a lot of context — a pack (--pack backend) or a few slugs usually works better.");
+    } catch (e) {
+      console.error(e.message);
+      process.exit(1);
+    }
+    break;
+  }
+  case "setup": {
+    try {
+      const [agent, ...slugs] = positional;
+      if (!agent) throw new Error(`Usage: skillforge setup <agent> [--pack <name>] [--category <name>] [<slug>...] [--dry-run] [--force]  Agents: ${Object.keys(SETUP_AGENTS).join(", ")}`);
+      const selected = resolveExportSkills(skills, { pack: flag("--pack"), category: flag("--category"), slugs });
+      const result = await setupAgent(agent, selected, {
+        root: flag("--to", "."), dryRun: hasFlag("--dry-run"), force: hasFlag("--force"),
+      });
+      if (result.dryRun) {
+        console.log(`dry run — would set up ${result.count} skill(s) for ${result.label}:`);
+        console.log(`  skills  -> ${result.skillsDir} (${result.slugs.join(", ")})`);
+        if (result.exportFile) console.log(`  export  -> ${result.exportFile}${result.wouldOverwrite ? " (exists — needs --force)" : ""}`);
+        console.log("Nothing was written. Re-run without --dry-run to apply.");
+      } else {
+        console.log(`set up ${result.count} skill(s) for ${result.label}`);
+        console.log(`  skills  -> ${result.skillsDir}`);
+        if (result.exported) console.log(`  export  -> ${result.exported.dest} (${result.exported.bytes} bytes)`);
+        console.log("Next: open your agent in this project and ask it to do a task a skill covers — it should follow the workflow.");
+      }
+      if (result.count === skills.length) console.log("Tip: setting up all skills is a lot of context — a pack (--pack backend) or a few slugs usually works better.");
     } catch (e) {
       console.error(e.message);
       process.exit(1);
