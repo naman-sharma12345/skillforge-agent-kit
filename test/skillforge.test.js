@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, readdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, mkdtemp, readdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, AGENT_TARGETS, resolveExportSkills, exportForAgent, writeExport, setupAgent, planSetup, SETUP_AGENTS, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, AGENT_TARGETS, resolveExportSkills, exportForAgent, writeExport, setupAgent, planSetup, inspectInstalled, updateInstalled, SETUP_AGENTS, CATEGORIES } from "../src/lib.js";
 
 const skills = await loadSkills();
 
@@ -186,4 +186,52 @@ test("setup for claude installs into .claude/skills with no export file", async 
   assert.deepEqual((await readdir(done.skillsDir)).sort(), ["code-review", "pr-description"]);
   assert.throws(() => planSetup("nope", selected), /Unknown agent.*claude/);
   assert.deepEqual(Object.keys(SETUP_AGENTS), ["claude", "codex", "cursor", "copilot", "gemini", "generic"]);
+});
+
+test("doctor reports current, differs, invalid, unknown and missing-file copies", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "skillforge-doctor-"));
+  const bySlug = new Map(skills.map((s) => [s.slug, s]));
+  await installSkill(bySlug.get("code-review"), dir);
+  await installSkill(bySlug.get("pr-description"), dir);
+  await writeFile(path.join(dir, "pr-description", "SKILL.md"),
+    bySlug.get("pr-description").text + "\nLocal tweak.\n");
+  await mkdir(path.join(dir, "flaky-test-hunter"), { recursive: true });
+  await writeFile(path.join(dir, "flaky-test-hunter", "SKILL.md"), "not a skill at all");
+  await mkdir(path.join(dir, "my-own-skill"), { recursive: true });
+  await writeFile(path.join(dir, "my-own-skill", "SKILL.md"), "mine");
+  await mkdir(path.join(dir, "release-notes"), { recursive: true });
+  const report = await inspectInstalled(skills, dir);
+  const status = Object.fromEntries(report.entries.map((e) => [e.slug, e.status]));
+  assert.deepEqual(status, {
+    "code-review": "current", "flaky-test-hunter": "invalid",
+    "my-own-skill": "unknown", "pr-description": "differs", "release-notes": "missing-file",
+  });
+  assert.ok(report.entries.find((e) => e.slug === "flaky-test-hunter").errors.length);
+  const missing = await inspectInstalled(skills, path.join(dir, "nope"));
+  assert.equal(missing.exists, false);
+  assert.deepEqual(missing.entries, []);
+});
+
+test("update refreshes known copies, skips unknown skills, honours dry-run", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "skillforge-update-"));
+  const bySlug = new Map(skills.map((s) => [s.slug, s]));
+  await installSkill(bySlug.get("code-review"), dir);
+  await installSkill(bySlug.get("pr-description"), dir);
+  const tweaked = bySlug.get("pr-description").text + "\nLocal tweak.\n";
+  await writeFile(path.join(dir, "pr-description", "SKILL.md"), tweaked);
+  await mkdir(path.join(dir, "my-own-skill"), { recursive: true });
+  await writeFile(path.join(dir, "my-own-skill", "SKILL.md"), "mine");
+  const dry = await updateInstalled(skills, dir, { dryRun: true });
+  assert.deepEqual(dry.refreshed, ["pr-description"]);
+  assert.deepEqual(dry.skipped, ["my-own-skill"]);
+  assert.deepEqual(dry.alreadyCurrent, ["code-review"]);
+  assert.equal(await readFile(path.join(dir, "pr-description", "SKILL.md"), "utf8"), tweaked,
+    "dry run must write nothing");
+  const done = await updateInstalled(skills, dir);
+  assert.deepEqual(done.refreshed, ["pr-description"]);
+  assert.equal(await readFile(path.join(dir, "pr-description", "SKILL.md"), "utf8"),
+    bySlug.get("pr-description").text);
+  assert.equal(await readFile(path.join(dir, "my-own-skill", "SKILL.md"), "utf8"), "mine",
+    "unknown skills are never touched");
+  await assert.rejects(() => updateInstalled(skills, path.join(dir, "nope")), /No installed skills/);
 });
