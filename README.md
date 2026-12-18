@@ -31,7 +31,8 @@ Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That'
 ## Use it with your agent
 
 - **Claude Code:** install into `.claude/skills/` (project) or `~/.claude/skills/` (personal), then ask naturally — skills trigger from their descriptions.
-- **Codex / Cursor / Copilot / Gemini:** export a pack as one instructions file in the format your agent reads — `node bin/skillforge.mjs export codex --pack backend` writes `AGENTS.md`, `export cursor` writes `.cursor/rules/skillforge.mdc`, and so on. Export never overwrites an existing file without `--force`.
+- **One-command setup (any agent):** `node bin/skillforge.mjs setup cursor --pack frontend` installs the skills *and* writes the instructions file your agent reads (`setup claude` → `.claude/skills/`, `setup codex` → `AGENTS.md`, `setup cursor` → `.cursor/rules/skillforge.mdc`, `setup copilot`, `setup gemini`, `setup generic`). Preview first with `--dry-run`; setup never overwrites an existing instructions file without `--force`, and a refused setup writes nothing.
+- **Export only:** `node bin/skillforge.mjs export codex --pack backend` writes just the single instructions file, if you do not want the individual `SKILL.md` copies.
 - **Any LLM chat:** copy a skill's contents into the conversation as instructions for that task.
 
 Full walkthrough, per-agent paths and troubleshooting: [Using Skillforge with Codex, Cursor and other agents](docs/using-with-other-agents.md).
@@ -180,6 +181,7 @@ Full walkthrough, per-agent paths and troubleshooting: [Using Skillforge with Co
 | `skillforge new <slug> [--category <name>]` | Scaffold a new skill that passes validation |
 | `skillforge validate [--json]` | Validate every skill's format (warnings for weak trigger phrases) |
 | `skillforge export <agent> [--pack <name>] [--category <name>] [<slug>...]` | Export skills as one instructions file for `codex`, `cursor`, `copilot`, `gemini` or `generic` (`--to <file>`, `--force`) |
+| `skillforge setup <agent> [--pack <name>] [--category <name>] [<slug>...]` | One-command setup for `claude`, `codex`, `cursor`, `copilot`, `gemini` or `generic`: install skills + write the agent's instructions file (`--to <project-dir>`, `--dry-run`, `--force`) |
 | `skillforge categories [--json]` | Category counts |
 
 Zero dependencies. Node ≥ 18. `npm test` runs the test suite.
@@ -253,7 +255,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 - [x] Design and data-science categories (48 skills, 16 categories)
 - [ ] Community skill ratings and install counts
 - [x] Export to popular agents (`skillforge export codex|cursor|copilot|gemini|generic`)
-- [ ] One-click install for popular agents
+- [x] One-click install for popular agents (`skillforge setup claude|codex|cursor|copilot|gemini|generic`, with `--dry-run`)
 
 ## Contributing
 
