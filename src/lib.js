@@ -312,3 +312,56 @@ export async function setupAgent(agent, selected, { root = ".", dryRun = false, 
   if (plan.exportFile) exported = await writeExport(agent, selected, { to: plan.exportFile, force });
   return { ...plan, dryRun: false, wouldOverwrite, installed, exported };
 }
+
+// --- Doctor / update for installed copies -----------------------------------
+// Installed skills are plain copies, so they drift: the kit improves, or the
+// user edits a copy locally. `doctor` reports how each installed copy compares
+// with the kit; `update` refreshes known copies back to the kit version.
+// A copy that merely differs is reported as "differs", never "outdated" —
+// the CLI cannot tell a local edit from an old version, and must not guess.
+export async function inspectInstalled(skills, dir = ".agent-skills") {
+  const base = path.resolve(dir);
+  const bySlug = new Map(skills.map((s) => [s.slug, s]));
+  let folders;
+  try {
+    folders = (await readdir(base, { withFileTypes: true }))
+      .filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  } catch (e) {
+    if (e.code === "ENOENT") return { dir: base, exists: false, entries: [], counts: {} };
+    throw e;
+  }
+  const entries = [];
+  for (const slug of folders) {
+    const file = path.join(base, slug, "SKILL.md");
+    let text;
+    try { text = await readFile(file, "utf8"); }
+    catch (e) {
+      if (e.code !== "ENOENT") throw e;
+      entries.push({ slug, status: bySlug.has(slug) ? "missing-file" : "unknown", errors: [] });
+      continue;
+    }
+    const errors = validateSkill(slug, text);
+    if (!bySlug.has(slug)) entries.push({ slug, status: "unknown", errors });
+    else if (errors.length) entries.push({ slug, status: "invalid", errors });
+    else entries.push({ slug, status: text === bySlug.get(slug).text ? "current" : "differs", errors: [] });
+  }
+  const counts = {};
+  for (const e of entries) counts[e.status] = (counts[e.status] ?? 0) + 1;
+  return { dir: base, exists: true, entries, counts };
+}
+
+export async function updateInstalled(skills, dir = ".agent-skills", { dryRun = false } = {}) {
+  const report = await inspectInstalled(skills, dir);
+  if (!report.exists)
+    throw new Error(`No installed skills found at ${report.dir} — run skillforge setup or install first, or point --to at your skills folder.`);
+  const bySlug = new Map(skills.map((s) => [s.slug, s]));
+  const refreshed = [], skipped = [], alreadyCurrent = [];
+  for (const entry of report.entries) {
+    if (entry.status === "current") { alreadyCurrent.push(entry.slug); continue; }
+    if (entry.status === "unknown") { skipped.push(entry.slug); continue; }
+    // differs / invalid / missing-file: a known kit skill, safe to refresh.
+    if (!dryRun) await installSkill(bySlug.get(entry.slug), report.dir);
+    refreshed.push(entry.slug);
+  }
+  return { dir: report.dir, dryRun, refreshed, skipped, alreadyCurrent };
+}
