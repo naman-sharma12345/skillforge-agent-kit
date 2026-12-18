@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, resolveExportSkills, writeExport, setupAgent, inspectInstalled, updateInstalled, SETUP_AGENTS, AGENT_TARGETS, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, searchSkillsScored, suggestSkills, skillOfDay, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, resolveExportSkills, writeExport, setupAgent, inspectInstalled, updateInstalled, SETUP_AGENTS, AGENT_TARGETS, CATEGORIES, SORT_MODES } from "../src/lib.js";
 
 const [cmd = "help", ...args] = process.argv.slice(2);
-const VALUE_FLAGS = new Set(["--category", "--to", "--pack"]);
+const VALUE_FLAGS = new Set(["--category", "--to", "--pack", "--sort", "--limit"]);
 const flag = (name, fallback = "") => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
@@ -13,8 +13,14 @@ const positional = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && VALUE
 const HELP = `Skillforge Agent Kit — production-ready skills for AI coding agents
 
 Usage:
-  skillforge list [--category <name>] [--json]  List skills
-  skillforge search <query> [--json]            Search skills by name, tag or description
+  skillforge list [--category <name>] [--sort <mode>] [--limit <n>] [--json]
+                                                List skills (sort: relevance, title, category)
+  skillforge search <query> [--category <name>] [--sort <mode>] [--limit <n>] [--json]
+                                                Multi-term search: every word must match,
+                                                best matches first (same ranking as the
+                                                web catalogue); --json includes scores
+  skillforge daily [--json]                     Today's skill of the day (same pick as
+                                                the web catalogue; rotates by UTC date)
   skillforge show <slug>                        Print a skill's full SKILL.md
   skillforge install <slug> [--to <dir>]        Copy a skill into a target directory
                                                 (default: ./.agent-skills)
@@ -40,21 +46,70 @@ Usage:
 
 Categories: ${CATEGORIES.join(", ")}`;
 
-const printSkills = (found) => {
-  if (hasFlag("--json")) { console.log(JSON.stringify(found.map(publicSkill), null, 2)); return; }
-  console.log(found.length ? formatList(found) : "No skills matched. Try: skillforge list");
+const printSkills = (found, { query = "", scored = null } = {}) => {
+  if (hasFlag("--json")) {
+    const rows = scored
+      ? scored.map(({ skill, score }) => ({ ...publicSkill(skill), score }))
+      : found.map(publicSkill);
+    console.log(JSON.stringify(rows, null, 2));
+    return;
+  }
+  if (!found.length) {
+    console.log("No skills matched. Try: skillforge list");
+    const near = query ? suggestSkills(skills, query) : [];
+    if (near.length)
+      console.log(`Did you mean: ${near.map((s) => s.slug).join(", ")}?  (skillforge search ${near[0].slug})`);
+  } else console.log(formatList(found));
   console.log(`\n${found.length} skill(s)`);
+};
+
+// Shared list/search option parsing: validates --sort/--limit/--category up
+// front so a typo fails loudly instead of silently returning everything.
+const searchOptions = () => {
+  const sort = flag("--sort", "relevance");
+  if (!SORT_MODES.includes(sort)) {
+    console.error(`Unknown sort: ${sort}. Available sorts: ${SORT_MODES.join(", ")}`);
+    process.exit(1);
+  }
+  const rawLimit = flag("--limit");
+  const limit = rawLimit ? Number(rawLimit) : 0;
+  if (rawLimit && (!Number.isInteger(limit) || limit < 1)) {
+    console.error(`--limit must be a positive integer, got "${rawLimit}"`);
+    process.exit(1);
+  }
+  const category = flag("--category");
+  if (category && !CATEGORIES.some((c) => c.toLowerCase() === category.toLowerCase())) {
+    console.error(`Unknown category: ${category}. Categories: ${CATEGORIES.join(", ")}`);
+    process.exit(1);
+  }
+  return { sort, limit, category };
 };
 
 const skills = await loadSkills();
 
 switch (cmd) {
-  case "list":
-    printSkills(searchSkills(skills, "", flag("--category")));
+  case "list": {
+    const { sort, limit, category } = searchOptions();
+    printSkills(searchSkills(skills, "", category, { sort, limit }));
     break;
-  case "search":
-    printSkills(searchSkills(skills, positional.join(" "), flag("--category")));
+  }
+  case "search": {
+    const { sort, limit, category } = searchOptions();
+    const query = positional.join(" ");
+    if (!query) { console.error("Usage: skillforge search <query> [--category <name>] [--sort relevance|title|category] [--limit <n>] [--json]"); process.exit(1); }
+    const scored = searchSkillsScored(skills, query, category, { sort, limit });
+    printSkills(scored.map(({ skill }) => skill), { query, scored });
     break;
+  }
+  case "daily": {
+    const skill = skillOfDay(skills);
+    if (hasFlag("--json")) { console.log(JSON.stringify(publicSkill(skill), null, 2)); break; }
+    console.log(`Skill of the day (${new Date().toISOString().slice(0, 10)} UTC): ${skill.title} (${skill.slug})`);
+    console.log(`${skill.category} — ${skill.description}`);
+    console.log(`\nInstall it: skillforge install ${skill.slug} --to .claude/skills`);
+    console.log("A discovery prompt that rotates daily — not a popularity ranking.");
+    break;
+  }
   case "show": {
     const skill = skills.find((s) => s.slug === positional[0]);
     if (!skill) { console.error(`Unknown skill: ${positional[0] ?? "(none)"}`); process.exit(1); }
