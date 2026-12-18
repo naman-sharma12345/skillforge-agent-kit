@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, mkdtemp } from "node:fs/promises";
+import { readFile, mkdtemp, readdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, AGENT_TARGETS, resolveExportSkills, exportForAgent, writeExport, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, AGENT_TARGETS, resolveExportSkills, exportForAgent, writeExport, setupAgent, planSetup, SETUP_AGENTS, CATEGORIES } from "../src/lib.js";
 
 const skills = await loadSkills();
 
@@ -152,8 +152,38 @@ test("writeExport refuses to overwrite without --force", async () => {
 
 test("using-with-other-agents guide covers export targets and safety", async () => {
   const guide = await readFile(new URL("../docs/using-with-other-agents.md", import.meta.url), "utf8");
-  for (const needle of ["AGENTS.md", ".cursor/rules/skillforge.mdc", "muse-instructions.md", "GEMINI.md", "--pack", "--force", "refuses to overwrite", "supply chain"])
+  for (const needle of ["AGENTS.md", ".cursor/rules/skillforge.mdc", "muse-instructions.md", "GEMINI.md", "--pack", "--force", "refuses to overwrite", "supply chain", "setup cursor", "--dry-run"])
     assert.ok(guide.includes(needle), `guide missing: ${needle}`);
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   assert.ok(readme.includes("docs/using-with-other-agents.md"), "README must link the guide");
+});
+
+test("setup installs skills plus the agent instructions file in one command", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "skillforge-setup-"));
+  const selected = resolveExportSkills(skills, { pack: "frontend" });
+  const dry = await setupAgent("cursor", selected, { root: dir, dryRun: true });
+  assert.equal(dry.count, selected.length);
+  assert.match(dry.exportFile, /\.cursor\/rules\/skillforge\.mdc$/);
+  assert.deepEqual(await readdir(dir), [], "dry run must write nothing");
+  const done = await setupAgent("cursor", selected, { root: dir });
+  assert.equal(done.installed.length, selected.length);
+  assert.match(await readFile(done.exportFile, "utf8"), /alwaysApply: false/);
+  assert.match(await readFile(path.join(done.skillsDir, "code-review", "SKILL.md"), "utf8"), /name: code-review/);
+  // Refusing to overwrite must leave no half-install behind.
+  await assert.rejects(() => setupAgent("cursor", selected, { root: dir }), /refusing to overwrite.*Nothing was written/);
+  const forced = await setupAgent("cursor", selected, { root: dir, force: true });
+  assert.equal(forced.wouldOverwrite, true);
+});
+
+test("setup for claude installs into .claude/skills with no export file", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "skillforge-claude-"));
+  const selected = resolveExportSkills(skills, { slugs: ["code-review", "pr-description"] });
+  const plan = planSetup("claude", selected, { root: dir });
+  assert.equal(plan.exportFile, null);
+  assert.match(plan.skillsDir, /\.claude\/skills$/);
+  const done = await setupAgent("claude", selected, { root: dir });
+  assert.equal(done.exported, null);
+  assert.deepEqual((await readdir(done.skillsDir)).sort(), ["code-review", "pr-description"]);
+  assert.throws(() => planSetup("nope", selected), /Unknown agent.*claude/);
+  assert.deepEqual(Object.keys(SETUP_AGENTS), ["claude", "codex", "cursor", "copilot", "gemini", "generic"]);
 });
