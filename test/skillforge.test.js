@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, AGENT_TARGETS, resolveExportSkills, exportForAgent, writeExport, CATEGORIES } from "../src/lib.js";
 
 const skills = await loadSkills();
 
@@ -118,4 +118,42 @@ test("your-first-skill guide covers the full authoring path", async () => {
     assert.ok(guide.includes(needle), `guide missing: ${needle}`);
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   assert.ok(readme.includes("docs/your-first-skill.md"), "README must link the guide");
+});
+
+test("export builds a single instructions file per agent target", () => {
+  const pack = resolveExportSkills(skills, { pack: "backend" });
+  assert.deepEqual(pack.map((s) => s.slug), PACKS.backend.skills);
+  const codex = exportForAgent("codex", pack);
+  assert.equal(codex.file, "AGENTS.md");
+  assert.match(codex.content, /## Skill index/);
+  assert.match(codex.content, /## Skill: API Design/);
+  assert.ok(!codex.content.includes("category: Coding"), "frontmatter must be stripped from export bodies");
+  const cursor = exportForAgent("cursor", pack);
+  assert.equal(cursor.file, ".cursor/rules/skillforge.mdc");
+  assert.match(cursor.content, /^---\ndescription: .*\nalwaysApply: false\n---/);
+  assert.throws(() => exportForAgent("claude", pack), /Unknown agent.*install/);
+  assert.throws(() => resolveExportSkills(skills, { pack: "backend", category: "Data" }), /Pick one selector/);
+  assert.throws(() => resolveExportSkills(skills, { slugs: ["nope"] }), /Unknown skill/);
+  assert.equal(resolveExportSkills(skills, { category: "security" }).length, 3);
+  for (const target of Object.values(AGENT_TARGETS)) assert.ok(target.file && target.label);
+});
+
+test("writeExport refuses to overwrite without --force", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "skillforge-export-"));
+  const to = path.join(dir, "AGENTS.md");
+  const selected = resolveExportSkills(skills, { slugs: ["code-review"] });
+  const first = await writeExport("codex", selected, { to });
+  assert.equal(first.count, 1);
+  assert.match(await readFile(to, "utf8"), /code-review/);
+  await assert.rejects(() => writeExport("codex", selected, { to }), /refusing to overwrite/);
+  const forced = await writeExport("codex", selected, { to, force: true });
+  assert.ok(forced.bytes > 400);
+});
+
+test("using-with-other-agents guide covers export targets and safety", async () => {
+  const guide = await readFile(new URL("../docs/using-with-other-agents.md", import.meta.url), "utf8");
+  for (const needle of ["AGENTS.md", ".cursor/rules/skillforge.mdc", "muse-instructions.md", "GEMINI.md", "--pack", "--force", "refuses to overwrite", "supply chain"])
+    assert.ok(guide.includes(needle), `guide missing: ${needle}`);
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes("docs/using-with-other-agents.md"), "README must link the guide");
 });
