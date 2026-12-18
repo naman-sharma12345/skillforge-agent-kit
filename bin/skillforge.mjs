@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, installSkill, formatList, scaffoldSkill, publicSkill, listPacks, resolvePack, resolveExportSkills, writeExport, AGENT_TARGETS, CATEGORIES } from "../src/lib.js";
 
 const [cmd = "help", ...args] = process.argv.slice(2);
-const VALUE_FLAGS = new Set(["--category", "--to"]);
+const VALUE_FLAGS = new Set(["--category", "--to", "--pack"]);
 const flag = (name, fallback = "") => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
@@ -23,6 +23,10 @@ Usage:
   skillforge install-pack <name> [--to <dir>]   Install a whole pack, e.g. backend, sre, ai-builder
   skillforge new <slug> [--category <name>]     Scaffold a new skill in skills/<slug>/
   skillforge validate [--json]                  Validate every skill's format
+  skillforge export <agent> [--pack <name>] [--category <name>] [<slug>...]
+                                                Export skills as one instructions file for
+                                                codex, cursor, copilot, gemini or generic
+                                                [--to <file>] [--force] (never overwrites silently)
   skillforge categories [--json]                List categories
 
 Categories: ${CATEGORIES.join(", ")}`;
@@ -90,6 +94,20 @@ switch (cmd) {
       for (const w of warnings) console.log(`  ⚠ ${w}`);
       console.log(errors.length ? `  ✗ ${errors.join("; ")}` : "  ✓ passes validation — now make it specific: real workflow, guardrails, example.");
       console.log("Next: edit the skill, run `npm run build:catalog`, then `npm test`.");
+    } catch (e) {
+      console.error(e.message);
+      process.exit(1);
+    }
+    break;
+  }
+  case "export": {
+    try {
+      const [agent, ...slugs] = positional;
+      if (!agent) throw new Error(`Usage: skillforge export <agent> [--pack <name>] [--category <name>] [<slug>...]  Agents: ${Object.keys(AGENT_TARGETS).join(", ")}`);
+      const selected = resolveExportSkills(skills, { pack: flag("--pack"), category: flag("--category"), slugs });
+      const { dest, count, bytes, label } = await writeExport(agent, selected, { to: flag("--to"), force: hasFlag("--force") });
+      console.log(`exported ${count} skill(s) for ${label} -> ${dest} (${bytes} bytes)`);
+      if (count === skills.length) console.log("Tip: exporting all skills is a lot of context — a pack (--pack backend) or a few slugs usually works better.");
     } catch (e) {
       console.error(e.message);
       process.exit(1);
