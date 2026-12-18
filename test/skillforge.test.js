@@ -100,3 +100,22 @@ test("resolvePack returns members in order and rejects unknown packs", () => {
   assert.throws(() => resolvePack("nope", skills), /Unknown pack.*backend/);
   assert.deepEqual(listPacks(skills).map((p) => p.name), Object.keys(PACKS));
 });
+
+test("catalogue detail view is wired up (dialog, button, deep link)", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const app = await readFile(new URL("../assets/app.js", import.meta.url), "utf8");
+  assert.match(html, /<dialog id="detail"/);
+  assert.match(app, /data-details/);
+  assert.match(app, /openDetail/);
+  assert.match(app, /URLSearchParams\(location\.search\)\.get\("skill"\)/);
+  // Skill text must be escaped before any Markdown rendering.
+  assert.match(app, /const inline = \(t\) => esc\(t\)/);
+});
+
+test("your-first-skill guide covers the full authoring path", async () => {
+  const guide = await readFile(new URL("../docs/your-first-skill.md", import.meta.url), "utf8");
+  for (const needle of ["Use when", "skillforge.mjs new", "Guardrails", "npm run validate", "npm run build:catalog", "Checklist"])
+    assert.ok(guide.includes(needle), `guide missing: ${needle}`);
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.ok(readme.includes("docs/your-first-skill.md"), "README must link the guide");
+});
