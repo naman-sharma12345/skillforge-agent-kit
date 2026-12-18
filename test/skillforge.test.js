@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, writeFile, mkdir, mkdtemp, readdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, AGENT_TARGETS, resolveExportSkills, exportForAgent, writeExport, setupAgent, planSetup, inspectInstalled, updateInstalled, SETUP_AGENTS, CATEGORIES } from "../src/lib.js";
+import { loadSkills, searchSkills, validateSkill, skillWarnings, scaffoldSkill, publicSkill, parseFrontmatter, installSkill, PACKS, listPacks, resolvePack, AGENT_TARGETS, resolveExportSkills, exportForAgent, writeExport, setupAgent, planSetup, inspectInstalled, updateInstalled, searchSkillsScored, suggestSkills, skillOfDay as libSkillOfDay, SETUP_AGENTS, CATEGORIES } from "../src/lib.js";
 
 const skills = await loadSkills();
 
@@ -270,4 +270,46 @@ test("catalogue URL state round-trips and skill of the day is deterministic", as
   for (const needle of ['id="daily"', 'id="sort"', 'id="share"']) assert.ok(html.includes(needle), needle);
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   assert.ok(readme.includes("skill of the day") && readme.includes("Copy share link"));
+});
+
+test("CLI search matches catalogue ranking (shared module, multi-term AND)", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../assets/catalog.json", import.meta.url), "utf8"));
+  for (const q of ["flaky ci", "ci flaky", "code review", "security", "data"]) {
+    assert.deepEqual(searchSkills(skills, q).map((s) => s.slug),
+      searchCatalogue(catalog, { query: q }).map((c) => c.slug), q);
+  }
+  assert.equal(searchSkills(skills, "ci flaky")[0].slug, "flaky-test-hunter",
+    "term order must not matter");
+  assert.equal(searchSkills(skills, "flaky zzzz-no-match").length, 0);
+  // Category filter is case-insensitive in the CLI layer.
+  assert.ok(searchSkills(skills, "sql", "data").every((s) => s.category === "Data"));
+  assert.equal(searchSkills(skills, "sql", "Nope").length, 0);
+});
+
+test("search sort/limit validation and scored results", () => {
+  const byTitle = searchSkills(skills, "", "", { sort: "title", limit: 3 });
+  assert.equal(byTitle.length, 3);
+  assert.deepEqual(byTitle.map((s) => s.title),
+    [...byTitle.map((s) => s.title)].sort((a, b) => a.localeCompare(b)));
+  assert.throws(() => searchSkills(skills, "sql", "", { sort: "bogus" }), /Unknown sort/);
+  assert.throws(() => searchSkills(skills, "sql", "", { limit: 0.5 }), /positive integer/);
+  assert.throws(() => searchSkills(skills, "sql", "", { limit: -2 }), /positive integer/);
+  const scored = searchSkillsScored(skills, "code review");
+  assert.equal(scored[0].skill.slug, "code-review");
+  assert.ok(scored[0].score > scored[1].score && scored[1].score > 0);
+  assert.ok(searchSkillsScored(skills, "").every(({ score }) => score === 0));
+});
+
+test("did-you-mean suggestions and daily pick parity", async () => {
+  assert.ok(suggestSkills(skills, "debuging").some((s) => s.slug === "systematic-debugging"));
+  assert.equal(suggestSkills(skills, "secuirty")[0].slug, "security-review");
+  assert.deepEqual(suggestSkills(skills, "zzzz-no-match"), []);
+  assert.deepEqual(suggestSkills(skills, ""), []);
+  const catalog = JSON.parse(await readFile(new URL("../assets/catalog.json", import.meta.url), "utf8"));
+  const day = new Date("2026-12-18T10:42:07Z");
+  assert.equal(libSkillOfDay(skills, day).slug, skillOfDay(catalog, day).slug,
+    "CLI daily and catalogue daily must agree");
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  for (const needle of ["skillforge daily", "--sort", "Did you mean"])
+    assert.ok(readme.includes(needle), needle);
 });
