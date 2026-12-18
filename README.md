@@ -26,7 +26,7 @@ node bin/skillforge.mjs search security --json   # script-friendly output
 
 Or just copy any `skills/<name>/SKILL.md` into your agent's skills folder. That's it — they're plain Markdown with YAML frontmatter.
 
-**Web catalogue:** open `index.html` via any static server (`npm start`, then http://localhost:4173) to search, filter and copy skills in the browser. Every card has a **Details** view with the full workflow, guardrails and example, deep-linkable as `?skill=<slug>` (e.g. `?skill=systematic-debugging`).
+**Web catalogue:** open `index.html` via any static server (`npm start`, then http://localhost:4173) to search, filter and copy skills in the browser. Search is multi-term (every word must match) and relevance-ranked, with Title/Category sorting; search, category, sort and the open skill all live in the URL, so **Copy share link** shares the exact view (e.g. `?q=flaky+ci&category=Debugging&sort=title`). A deterministic **skill of the day** rotates through the kit by UTC date — a discovery prompt, not a popularity ranking. Every card has a **Details** view with the full workflow, guardrails and example, deep-linkable as `?skill=<slug>` (e.g. `?skill=systematic-debugging`).
 
 ## Use it with your agent
 
@@ -259,6 +259,7 @@ Worked examples showing prompt → good output, and why the skill changes the re
 - [x] Export to popular agents (`skillforge export codex|cursor|copilot|gemini|generic`)
 - [x] One-click install for popular agents (`skillforge setup claude|codex|cursor|copilot|gemini|generic`, with `--dry-run`)
 - [x] `skillforge doctor` / `skillforge update` for installed copies (drift check + refresh, unknown skills untouched)
+- [x] Catalogue discovery: multi-term relevance search, sorting, shareable filter URLs, skill of the day
 
 ## Contributing
 

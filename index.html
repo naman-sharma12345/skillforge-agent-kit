@@ -31,9 +31,20 @@
   </div>
 </header>
 <main class="wrap" id="catalogue">
+  <section id="daily" class="daily" aria-label="Skill of the day" hidden></section>
   <section class="controls" aria-label="Search and filter skills">
     <label class="search"><span class="sr">Search skills</span>
       <input id="q" type="search" placeholder="Search skills, tags, categories…  ( / to focus, Esc to clear )" aria-label="Search skills" autocomplete="off"></label>
+    <div class="control-row">
+      <label class="sort"><span>Sort</span>
+        <select id="sort" aria-label="Sort skills">
+          <option value="relevance">Relevance</option>
+          <option value="title">Title A–Z</option>
+          <option value="category">Category</option>
+        </select></label>
+      <button id="share" type="button">Copy share link</button>
+      <span class="control-hint">Search, category and sort live in the URL — share the exact view.</span>
+    </div>
     <div id="cats" class="cats" role="group" aria-label="Filter by category"></div>
   </section>
   <p id="status" class="status" aria-live="polite">Loading catalogue…</p>
