@@ -25,7 +25,7 @@ node bin/skillforge.mjs new graphql-review --category Review
 This creates `skills/graphql-review/SKILL.md` with the required frontmatter
 and sections, already passing validation. Categories are fixed (Coding,
 Debugging, Review, Research, Writing, Data, DevOps, Productivity, Security,
-Mobile, AI, Frontend, Backend, Career) so the catalogue stays navigable;
+Mobile, AI, Frontend, Backend, Career, Design, Data Science) so the catalogue stays navigable;
 pick the closest one rather than inventing a new category in a skill PR.
 
 ## 3. Write the trigger description

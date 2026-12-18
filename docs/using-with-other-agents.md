@@ -20,7 +20,7 @@ node bin/skillforge.mjs install code-review --to ~/.claude/skills  # personal sk
 Claude Code matches your request against each skill's `description` — which
 is why every Skillforge description starts with "Use when…" — and loads the
 full skill only when it matches. Prefer this over `export` whenever your
-agent supports it: 42 skills on disk cost almost no context until one fires.
+agent supports it: 48 skills on disk cost almost no context until one fires.
 
 ## Exporting to a single instructions file
 
@@ -47,7 +47,7 @@ check that agent's current docs for its instructions filename and re-run with
 ### Choose a subset, not everything
 
 An exported file is loaded (or at least offered) as context, so exporting
-all 42 skills wastes tokens and dilutes the match. Export what the project
+all 48 skills wastes tokens and dilutes the match. Export what the project
 actually does:
 
 - `--pack <name>` — a curated role bundle (`backend`, `frontend`, `mobile`,
