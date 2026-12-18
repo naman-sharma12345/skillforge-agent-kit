@@ -21,6 +21,7 @@ function render() {
       <p class="example">“${esc(s.example)}”</p>
       <code class="install-line">node bin/skillforge.mjs install ${esc(s.slug)}</code>
       <div class="actions">
+        <button type="button" data-details="${esc(s.slug)}">Details</button>
         <button type="button" data-copy="${esc(s.slug)}">Copy SKILL.md</button>
         <button type="button" data-install="${esc(s.slug)}">Copy install cmd</button>
         <a href="${esc(s.path)}">View skill</a>
@@ -47,7 +48,87 @@ async function copyText(text, btn, label) {
   catch { btn.textContent = "Copy failed"; }
   setTimeout(() => { btn.textContent = label; }, 2000);
 }
+
+// --- Skill detail view -------------------------------------------------
+// Renders a skill's SKILL.md in a <dialog>. The Markdown subset skills use
+// (headings, numbered/bullet lists, blockquotes, inline code/bold) is
+// rendered after HTML-escaping, so skill text can never inject markup.
+const dialog = document.querySelector("#detail");
+const detailBody = document.querySelector("#detail-body");
+let detailSlug = "", lastFocus = null;
+
+function renderMarkdown(md) {
+  const { body } = (() => {
+    const m = String(md).match(/^---\n[\s\S]*?\n---\n?([\s\S]*)$/);
+    return { body: m ? m[1] : String(md) };
+  })();
+  const inline = (t) => esc(t)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const out = [];
+  let list = null;
+  const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const line of body.split("\n")) {
+    const h = line.match(/^(#{1,3})\s+(.*)$/);
+    const ol = line.match(/^\d+\.\s+(.*)$/);
+    const ul = line.match(/^[-*]\s+(.*)$/);
+    const quote = line.match(/^>\s?(.*)$/);
+    if (h) { closeList(); const lvl = Math.min(h[1].length + 1, 4); out.push(`<h${lvl}>${inline(h[2])}</h${lvl}>`); }
+    else if (ol) { if (list !== "ol") { closeList(); list = "ol"; out.push("<ol>"); } out.push(`<li>${inline(ol[1])}</li>`); }
+    else if (ul) { if (list !== "ul") { closeList(); list = "ul"; out.push("<ul>"); } out.push(`<li>${inline(ul[1])}</li>`); }
+    else if (quote) { closeList(); out.push(`<blockquote>${inline(quote[1])}</blockquote>`); }
+    else if (line.trim()) { closeList(); out.push(`<p>${inline(line.trim())}</p>`); }
+  }
+  closeList();
+  return out.join("\n");
+}
+
+async function openDetail(slug, { push = true } = {}) {
+  const skill = skills.find((s) => s.slug === slug);
+  if (!skill || !dialog) return;
+  detailSlug = slug;
+  lastFocus = document.activeElement;
+  document.querySelector("#detail-title").textContent = skill.title;
+  document.querySelector("#detail-meta").innerHTML =
+    `<span class="pill category">${esc(skill.category)}</span>` +
+    skill.tags.map((t) => `<span class="pill">${esc(t)}</span>`).join("");
+  document.querySelector("#detail-install").textContent =
+    `node bin/skillforge.mjs install ${skill.slug} --to .claude/skills`;
+  detailBody.innerHTML = "<p>Loading skill…</p>";
+  if (!dialog.open) dialog.showModal();
+  if (push) history.replaceState(null, "", `?skill=${encodeURIComponent(slug)}`);
+  try {
+    const res = await fetch(skill.path);
+    if (!res.ok) throw new Error(res.status);
+    detailBody.innerHTML = renderMarkdown(await res.text());
+  } catch {
+    detailBody.innerHTML = `<p>Could not load <code>${esc(skill.path)}</code>. ` +
+      `Serve this folder over HTTP, or read it on ` +
+      `<a href="https://github.com/naman-sharma12345/skillforge-agent-kit/blob/main/${esc(skill.path)}">GitHub</a>.</p>`;
+  }
+}
+
+function closeDetail() {
+  if (dialog?.open) dialog.close();
+}
+dialog?.addEventListener("close", () => {
+  history.replaceState(null, "", location.pathname);
+  detailSlug = "";
+  lastFocus?.focus?.();
+});
+dialog?.addEventListener("click", (e) => {
+  if (e.target === dialog) return closeDetail(); // backdrop click
+  const copyBtn = e.target.closest("[data-detail-copy]");
+  if (copyBtn && detailSlug) return copySkill(detailSlug, copyBtn);
+  const installBtn = e.target.closest("[data-detail-install]");
+  if (installBtn && detailSlug)
+    return copyText(`node bin/skillforge.mjs install ${detailSlug} --to .claude/skills`, installBtn, "Copy install cmd");
+  if (e.target.closest("[data-detail-close]")) closeDetail();
+});
+
 grid.addEventListener("click", (e) => {
+  const detailsBtn = e.target.closest("[data-details]");
+  if (detailsBtn) return openDetail(detailsBtn.dataset.details);
   const copyBtn = e.target.closest("[data-copy]");
   if (copyBtn) return copySkill(copyBtn.dataset.copy, copyBtn);
   const installBtn = e.target.closest("[data-install]");
@@ -94,6 +175,8 @@ try {
     render();
   });
   render();
+  const wanted = new URLSearchParams(location.search).get("skill");
+  if (wanted) openDetail(wanted, { push: false });
 } catch (err) {
   status.textContent = "Could not load the catalogue. Serve this folder over HTTP (e.g. `npx serve .`) or browse the skills/ directory on GitHub.";
   console.error(err);

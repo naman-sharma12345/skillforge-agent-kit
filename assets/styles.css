@@ -31,3 +31,16 @@ footer{color:var(--muted);padding:24px 20px 44px}footer a{color:var(--accent)}
 .cat-count{opacity:.75;font-size:.85em}
 .empty{grid-column:1/-1;text-align:center;border:1px dashed var(--line);border-radius:18px;padding:44px 20px;color:var(--muted)}
 .empty h3{color:var(--text);margin:0 0 8px}.empty button{margin-top:14px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--text);cursor:pointer;font-weight:600}
+
+.detail{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:18px;padding:24px;max-width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto}
+.detail::backdrop{background:rgba(3,6,12,.72);backdrop-filter:blur(3px)}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.detail-head h2{margin:0 0 10px;font-size:1.5rem}
+.detail-head [data-detail-close]{background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:999px;width:36px;height:36px;cursor:pointer;flex:none}
+.detail .install-line{margin:16px 0 12px}
+.detail-actions{margin-bottom:8px}
+.detail-body{color:var(--muted)}
+.detail-body h2,.detail-body h3,.detail-body h4{color:var(--text);margin:22px 0 8px}
+.detail-body li{margin:6px 0}
+.detail-body blockquote{border-left:3px solid var(--accent);margin:12px 0;padding:4px 14px;color:var(--text);font-style:italic}
+.detail-body a{color:var(--accent)}
