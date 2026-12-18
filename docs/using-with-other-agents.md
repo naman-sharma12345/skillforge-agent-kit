@@ -1,7 +1,7 @@
 # Using Skillforge with Codex, Cursor and other agents
 
 Skillforge skills are plain Markdown with YAML frontmatter, so they are not
-locked to one agent. There are two ways to use them, and picking the right
+locked to one agent. There are three ways to use them, and picking the right
 one matters more than the tool you use:
 
 | Your agent reads… | Use | Why |
@@ -9,6 +9,24 @@ one matters more than the tool you use:
 | Individual skill files, loaded on demand (Claude Code) | `install` / `install-pack` | The agent sees only the skill that matches your request, so context stays small. |
 | One instructions file for the whole project (Codex, Cursor, Copilot, Gemini CLI, most others) | `export` | One generated file with a skill index plus each skill's workflow, guardrails and output definition. |
 | Nothing persistent (a plain LLM chat) | Paste a skill | Copy one `SKILL.md` into the conversation as instructions for that task. |
+| Either of the above, and you want it done in one step | `setup` | One command installs the individual skills and writes the agent's instructions file (Claude Code gets `.claude/skills/` only). Start with `--dry-run` to preview exactly what will be written. |
+
+## One-command setup
+
+```bash
+node bin/skillforge.mjs setup cursor --pack frontend --dry-run  # preview, writes nothing
+node bin/skillforge.mjs setup cursor --pack frontend            # apply
+node bin/skillforge.mjs setup claude --pack backend             # .claude/skills/, no export file
+node bin/skillforge.mjs setup codex code-review pr-description  # just these skills
+```
+
+`setup <agent>` accepts the same selectors as `export` (`--pack`,
+`--category`, or skill slugs) and `--to <project-dir>` if you are not
+running it from the project root. For non-Claude agents it installs the
+skills into `.agent-skills/` and writes the instructions file from the
+table below. If that file already exists, setup refuses to overwrite it
+without `--force` — and writes nothing at all, so you never get a
+half-finished install. Re-running setup with `--force` is how you update.
 
 ## Claude Code (native skills)
 
