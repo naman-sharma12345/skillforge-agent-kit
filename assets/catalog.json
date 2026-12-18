@@ -1,5 +1,19 @@
 [
   {
+    "slug": "ab-test-analysis",
+    "title": "A/B Test Analysis",
+    "category": "Data Science",
+    "tags": [
+      "data-science",
+      "experimentation",
+      "ab-test",
+      "statistics"
+    ],
+    "description": "Use when designing or analysing an A/B test so the result is a decision, not a p-value screenshot.",
+    "example": "Analyse this A/B test on the new onboarding flow — should we ship it?",
+    "path": "skills/ab-test-analysis/SKILL.md"
+  },
+  {
     "slug": "accessibility-audit",
     "title": "Accessibility Audit",
     "category": "Frontend",
@@ -172,6 +186,20 @@
     "path": "skills/deep-research/SKILL.md"
   },
   {
+    "slug": "design-handoff",
+    "title": "Design Handoff",
+    "category": "Design",
+    "tags": [
+      "design",
+      "handoff",
+      "frontend",
+      "spec"
+    ],
+    "description": "Use when handing a design to engineering (or reviewing one) so it can be built without guesswork or rework.",
+    "example": "Turn these mockups into a handoff spec engineering can build without pinging me.",
+    "path": "skills/design-handoff/SKILL.md"
+  },
+  {
     "slug": "design-system-components",
     "title": "Design System Components",
     "category": "Frontend",
@@ -212,6 +240,20 @@
     "path": "skills/docs-from-code/SKILL.md"
   },
   {
+    "slug": "exploratory-data-analysis",
+    "title": "Exploratory Data Analysis",
+    "category": "Data Science",
+    "tags": [
+      "data-science",
+      "eda",
+      "analysis",
+      "statistics"
+    ],
+    "description": "Use when exploring a new dataset to understand its shape, quality and patterns before modelling or reporting.",
+    "example": "Explore this churn dataset and tell me what's trustworthy, what's broken, and what patterns look real.",
+    "path": "skills/exploratory-data-analysis/SKILL.md"
+  },
+  {
     "slug": "fact-check",
     "title": "Fact Check",
     "category": "Research",
@@ -223,6 +265,20 @@
     "description": "Use when verifying a claim, statistic, quote or news story before repeating or publishing it.",
     "example": "Fact-check this stat about remote-work productivity before I post it.",
     "path": "skills/fact-check/SKILL.md"
+  },
+  {
+    "slug": "feature-engineering",
+    "title": "Feature Engineering",
+    "category": "Data Science",
+    "tags": [
+      "data-science",
+      "ml",
+      "features",
+      "modelling"
+    ],
+    "description": "Use when turning raw data into model features that improve predictions without leaking the future.",
+    "example": "Engineer features for predicting late deliveries from our orders table — and prove none of them leak.",
+    "path": "skills/feature-engineering/SKILL.md"
   },
   {
     "slug": "feature-implementation",
@@ -552,5 +608,33 @@
     "description": "Use when designing a feature or reviewing a system for threats before code is written, or when a security review needs structure.",
     "example": "Threat-model our new file-upload feature: users upload PDFs, we store them in S3 and parse them in a worker.",
     "path": "skills/threat-modeling/SKILL.md"
+  },
+  {
+    "slug": "ui-design-critique",
+    "title": "UI Design Critique",
+    "category": "Design",
+    "tags": [
+      "design",
+      "ux",
+      "critique",
+      "ui"
+    ],
+    "description": "Use when reviewing a screen, mockup or flow for usability, hierarchy and consistency before it ships.",
+    "example": "Critique this checkout screen before we ship it — what will confuse first-time buyers?",
+    "path": "skills/ui-design-critique/SKILL.md"
+  },
+  {
+    "slug": "user-journey-mapping",
+    "title": "User Journey Mapping",
+    "category": "Design",
+    "tags": [
+      "design",
+      "ux",
+      "journey",
+      "research"
+    ],
+    "description": "Use when mapping how a user gets from first hearing about a product to achieving their goal, to find drop-off and friction.",
+    "example": "Map the journey for a new user from landing page to first published post, and show where we lose people.",
+    "path": "skills/user-journey-mapping/SKILL.md"
   }
 ]
